@@ -104,7 +104,7 @@ export default function PortfolioSparkline({
     r === 'ALL' ? t('app.sparkline.all') : r;
 
   return (
-    <div className="w-full min-w-0">
+    <div className="flex h-full w-full min-w-0 flex-col">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-medium uppercase tracking-wide text-muted">
           {t('app.sparkline.title')}
@@ -119,7 +119,7 @@ export default function PortfolioSparkline({
       </div>
       <svg
         viewBox="0 0 240 96"
-        className="mt-2 h-24 w-full sm:h-28"
+        className="mt-2 min-h-24 w-full flex-1 sm:min-h-28"
         role="img"
         aria-label={t('app.sparkline.aria', {
           change: formatPct(delta),

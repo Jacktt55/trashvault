@@ -6,9 +6,12 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { chainInfo } from '../../data';
+import { formatDecimal } from '../../lib/format';
 import { useLanguage } from '../../i18n/useLanguage';
 import { VIEWS } from '../../lib/router';
-import type { View } from '../../types';
+import { useSettings } from '../../lib/settings';
+import type { ChainId, GasFee, View } from '../../types';
 
 const VIEW_ICONS: Record<View, LucideIcon> = {
   overview: LayoutDashboard,
@@ -21,15 +24,39 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
 interface SidebarProps {
   view: View;
   onNavigate: (view: View) => void;
+  /** Live gas rows shared with the Topbar pill, no extra fetching. */
+  gasFees?: readonly GasFee[];
+  gasLive?: boolean;
+  gasCached?: boolean;
 }
+
+/** Chains shown in the sidebar gas mini-widget, in display order. */
+const SIDEBAR_GAS_CHAINS: readonly ChainId[] = [
+  'ethereum',
+  'base',
+  'arbitrum',
+  'polygon',
+  'bsc',
+];
 
 /**
  * Slim desktop sidebar, monochrome icons + crisp labels, one quiet
- * active pill. No footer clutter: wallet switching lives in the
- * Topbar pill, Docs/Settings were placeholders.
+ * active pill, live gas mini-widget pinned at the bottom. Wallet
+ * switching lives in the Topbar pill.
  */
-export default function Sidebar({ view, onNavigate }: SidebarProps) {
+export default function Sidebar({
+  view,
+  onNavigate,
+  gasFees = [],
+  gasLive = false,
+  gasCached = false,
+}: SidebarProps) {
   const { t } = useLanguage();
+  const { formatMoney } = useSettings();
+  const gasRows = SIDEBAR_GAS_CHAINS.flatMap((chain) => {
+    const fee = gasFees.find((g) => g.chain === chain);
+    return fee ? [fee] : [];
+  });
   return (
     <aside className="fixed inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-line bg-bg/90 backdrop-blur-xl lg:flex">
       <div className="flex h-14 flex-none items-center px-5">
@@ -90,6 +117,64 @@ export default function Sidebar({ view, onNavigate }: SidebarProps) {
           );
         })}
       </nav>
+
+      {/* Live gas mini-widget, reuses the shared gas state so the
+          space below the nav carries useful data, no new fetching. */}
+      <div className="flex-none px-3 pb-4">
+        <div className="rounded-xl border border-line bg-surface p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              {t('layout.sidebar.liveGas')}
+            </p>
+            <span className="flex items-center gap-1.5 text-[11px] text-faint">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  gasLive && !gasCached ? 'bg-profit' : 'bg-amber'
+                }`}
+              />
+              {gasLive && !gasCached
+                ? t('layout.gas.live')
+                : t('layout.gas.cached')}
+            </span>
+          </div>
+          {gasRows.length === 0 ? (
+            <p className="mt-3 text-xs text-muted">
+              {t('layout.sidebar.gasLoading')}
+            </p>
+          ) : (
+            <ul className="mt-2.5 space-y-2">
+              {gasRows.map((fee) => {
+                const chain = chainInfo(fee.chain);
+                return (
+                  <li
+                    key={fee.chain}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="flex min-w-0 items-center gap-2 text-muted">
+                      <i
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: chain.color }}
+                      />
+                      <span className="truncate">{chain.name}</span>
+                    </span>
+                    <span className="shrink-0 font-mono tabular-nums text-ink-2">
+                      {fee.gasPriceGwei > 0
+                        ? `${formatDecimal(fee.gasPriceGwei, fee.gasPriceGwei < 1 ? 3 : 1)} gwei`
+                        : formatMoney(fee.transferUsd)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <button
+            onClick={() => onNavigate('crypto')}
+            className="mt-3 text-xs font-medium text-accent transition-colors duration-150 hover:text-ink"
+          >
+            {t('layout.sidebar.openGasTracker')}
+          </button>
+        </div>
+      </div>
     </aside>
   );
 }

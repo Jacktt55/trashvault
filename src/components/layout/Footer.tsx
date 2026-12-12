@@ -48,7 +48,7 @@ const SOCIAL_BUTTONS: readonly {
 ];
 
 const iconButtonClass =
-  'flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-muted transition-colors hover:border-ink/40 hover:bg-ink/5 hover:text-ink';
+  'flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-muted transition-colors hover:border-ink/40 hover:bg-ink/5 hover:text-ink';
 
 /**
  * Minimalist dark studio footer, wordmark, quick navigation,
@@ -62,11 +62,11 @@ export default function Footer({ view, onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="mt-16 overflow-hidden pb-2">
+    <footer className="mt-12 overflow-hidden pb-2">
       {/* Subtle oversized wordmark */}
       <div
         aria-hidden="true"
-        className="select-none whitespace-nowrap text-center text-[10vw] font-bold uppercase leading-none tracking-tight text-ink/[0.06] lg:text-[7.5rem]"
+        className="select-none whitespace-nowrap text-center text-[7vw] font-bold uppercase leading-none tracking-tight text-ink/[0.05] lg:text-6xl"
       >
         TrashGod Vault
       </div>
@@ -74,7 +74,7 @@ export default function Footer({ view, onNavigate }: FooterProps) {
       {/* Quick navigation */}
       <nav
         aria-label={t('layout.nav.footerNavigation')}
-        className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
+        className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
       >
         {VIEWS.map((v) => (
           <button
@@ -90,31 +90,32 @@ export default function Footer({ view, onNavigate }: FooterProps) {
         ))}
       </nav>
 
-      {/* Social links */}
-      <div className="mt-7 flex items-center justify-center gap-3">
-        {SOCIAL_BUTTONS.map(({ key, labelKey, href, Icon }) => (
-          <a
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t(labelKey)}
-            className={iconButtonClass}
-          >
-            <Icon />
+      {/* Bottom row: copyright, social links, back to top, balanced
+          in three columns on desktop, stacked and centred on mobile. */}
+      <div className="mt-7 grid items-center justify-items-center gap-4 border-t border-line pt-5 text-xs text-faint sm:grid-cols-[1fr_auto_1fr]">
+        <p className="text-center sm:justify-self-start sm:text-left">
+          {t('layout.footer.copyright')}
+        </p>
+        <div className="flex items-center justify-center gap-3">
+          {SOCIAL_BUTTONS.map(({ key, labelKey, href, Icon }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t(labelKey)}
+              className={iconButtonClass}
+            >
+              <Icon />
+            </a>
+          ))}
+          <a href={SOCIAL_LINKS.email} aria-label={t('layout.footer.email')} className={iconButtonClass}>
+            <Mail className="h-5 w-5" aria-hidden="true" />
           </a>
-        ))}
-        <a href={SOCIAL_LINKS.email} aria-label={t('layout.footer.email')} className={iconButtonClass}>
-          <Mail className="h-5 w-5" aria-hidden="true" />
-        </a>
-      </div>
-
-      {/* Bottom row */}
-      <div className="mt-9 flex flex-col items-center justify-between gap-3 border-t border-line pt-5 text-xs text-faint sm:flex-row">
-        <p>{t('layout.footer.copyright')}</p>
+        </div>
         <button
           onClick={backToTop}
-          className="font-medium uppercase tracking-[0.18em] text-muted transition-colors duration-150 hover:text-ink"
+          className="font-medium uppercase tracking-[0.18em] text-muted transition-colors duration-150 hover:text-ink sm:justify-self-end"
         >
           {t('layout.footer.backToTop')}
         </button>

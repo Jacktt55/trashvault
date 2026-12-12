@@ -28,6 +28,11 @@ export const en = {
     '© 2026 TrashGod Vault · Web3 · Non-Custodial · Read-Only.',
   'layout.footer.backToTop': 'Back to top ↑',
 
+  // Sidebar gas mini-widget
+  'layout.sidebar.liveGas': 'Live gas',
+  'layout.sidebar.gasLoading': 'Reading live gas…',
+  'layout.sidebar.openGasTracker': 'Open Gas Tracker',
+
   // Topbar
   'layout.topbar.privacyOnTitle': 'Privacy mode on, click to show balances',
   'layout.topbar.privacyOffTitle': 'Privacy mode, click to hide balances',
@@ -357,6 +362,10 @@ export const id: Record<keyof typeof en, string> = {
   'layout.footer.copyright':
     '© 2026 TrashGod Vault · Web3 · Non-Kustodial · Hanya Baca.',
   'layout.footer.backToTop': 'Kembali ke atas ↑',
+
+  'layout.sidebar.liveGas': 'Gas langsung',
+  'layout.sidebar.gasLoading': 'Membaca gas langsung…',
+  'layout.sidebar.openGasTracker': 'Buka Pelacak Gas',
 
   'layout.topbar.privacyOnTitle':
     'Mode privasi aktif, klik untuk menampilkan saldo',

@@ -1066,7 +1066,13 @@ export default function App() {
     <div className="min-h-screen">
       <Backdrop />
       <ScrollProgress />
-      <Sidebar view={view} onNavigate={setView} />
+      <Sidebar
+        view={view}
+        onNavigate={setView}
+        gasFees={live.gas}
+        gasLive={live.gasLive}
+        gasCached={live.gasCached}
+      />
 
       <div className="relative z-10 lg:pl-56">
         <Topbar
@@ -1162,9 +1168,9 @@ export default function App() {
                 />
               )}
               {/* Serene hero, Net Worth, allocation bar, top holdings. */}
-              <section className="bento-card anim-view rounded-xl border border-line bg-surface p-6 sm:p-8">
-                <div className="grid items-start gap-6 lg:grid-cols-[1fr_minmax(320px,460px)]">
-                  <div className="min-w-0">
+              <section className="bento-card anim-view rounded-xl border border-line bg-surface p-5 sm:p-7">
+                <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_minmax(320px,460px)]">
+                  <div className="flex min-w-0 flex-col">
                     <p className="text-sm font-semibold tracking-wide text-muted">
                       {t('app.overview.totalNetWorth')}
                     </p>
@@ -1211,16 +1217,42 @@ export default function App() {
                         </p>
                       </>
                     )}
-                  </div>
-                  {activeWallet !== null &&
-                    portfolioStats.hasPrice &&
-                    portfolioStats.changePct !== undefined && (
-                      <PortfolioSparkline
-                        total={portfolioStats.total}
-                        changePct={portfolioStats.changePct}
-                      />
+                    {shareAllocation.length > 0 && (
+                      <div className="mt-6 max-w-xl">
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                          {shareAllocation.map((a) => (
+                            <span
+                              key={a.label}
+                              className="h-full"
+                              style={{
+                                width: `${a.pct}%`,
+                                backgroundColor: a.color,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+                          {shareAllocation.map((a) => (
+                            <span
+                              key={a.label}
+                              className="flex items-center gap-1.5 text-xs text-muted"
+                            >
+                              <i
+                                className="h-2 w-2 rounded-full"
+                                style={{
+                                  backgroundColor: a.color,
+                                }}
+                              />
+                              {a.label}{' '}
+                              <span className="font-mono tabular-nums text-ink-2">
+                                {formatDecimalPct(a.pct)}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
-                  <div className="flex flex-wrap items-center gap-2 lg:col-start-2 lg:justify-end">
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
                     <button
                       onClick={() => setShareCardOpen(true)}
                       className="flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors duration-150 hover:border-line-strong hover:text-ink"
@@ -1235,44 +1267,17 @@ export default function App() {
                       <Download className="h-4 w-4 text-accent" />
                       {t('app.overview.exportReport')}
                     </button>
+                    </div>
                   </div>
+                  {activeWallet !== null &&
+                    portfolioStats.hasPrice &&
+                    portfolioStats.changePct !== undefined && (
+                      <PortfolioSparkline
+                        total={portfolioStats.total}
+                        changePct={portfolioStats.changePct}
+                      />
+                    )}
                 </div>
-
-                {shareAllocation.length > 0 && (
-                  <div className="mt-6">
-                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-2">
-                      {shareAllocation.map((a) => (
-                        <span
-                          key={a.label}
-                          className="h-full"
-                          style={{
-                            width: `${a.pct}%`,
-                            backgroundColor: a.color,
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-                      {shareAllocation.map((a) => (
-                        <span
-                          key={a.label}
-                          className="flex items-center gap-1.5 text-xs text-muted"
-                        >
-                          <i
-                            className="h-2 w-2 rounded-full"
-                            style={{
-                              backgroundColor: a.color,
-                            }}
-                          />
-                          {a.label}{' '}
-                          <span className="font-mono tabular-nums text-ink-2">
-                            {formatDecimalPct(a.pct)}
-                          </span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </section>
 
               {activeWallet !== null && displayedHoldings.length > 0 && (
