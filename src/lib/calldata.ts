@@ -604,6 +604,13 @@ export function computeVerdict(
   const reasons: string[] = [];
   let critical = false;
   let caution = false;
+  // Title flags: the banner must name only risks that actually
+  // fired. A caution from an unknown selector is not an unlimited
+  // approval, and the title must never claim it is.
+  let flaggedContract = false;
+  let unlimitedApproval = false;
+  let unknownFunction = false;
+  let unverifiedTarget = false;
 
   // Plain native transfer, nothing to decode.
   if (decoded.functionName === '(native transfer)') {
@@ -616,7 +623,7 @@ export function computeVerdict(
         'Plain native transfer without calldata: no function is called.',
       );
     }
-    return { verdict: 'safe', title: 'SAFE TO PROCEED', reasons };
+    return { verdict: 'safe', title: translateStored('lib.calldata.verdictSafe'), reasons };
   }
 
   if (target) {
@@ -628,16 +635,19 @@ export function computeVerdict(
     } else {
       if (target.honeypot === true) {
         critical = true;
+        flaggedContract = true;
         reasons.push('Target flagged as a honeypot by GoPlus.');
       }
       if (target.cannotSellAll === true) {
         critical = true;
+        flaggedContract = true;
         reasons.push(
           'Target token cannot be fully sold by holders (cannotSellAll).',
         );
       }
       if (!target.verified) {
         caution = true;
+        unverifiedTarget = true;
         reasons.push(
           'Target source code is not verified on Sourcify.',
         );
@@ -645,6 +655,7 @@ export function computeVerdict(
     }
   } else {
     caution = true;
+    unverifiedTarget = true;
     reasons.push(
       'Target reputation could not be checked (API / RPC not responding).',
     );
@@ -652,12 +663,14 @@ export function computeVerdict(
 
   if (decoded.approved === true) {
     critical = true;
+    unlimitedApproval = true;
     reasons.push(
       'setApprovalForAll(true): the operator can move ALL NFTs in this collection.',
     );
   }
 
   if (decoded.amount?.unlimited) {
+    unlimitedApproval = true;
     const spenderUnverified = !spender || !spender.verified;
     if (spenderUnverified) {
       critical = true;
@@ -674,6 +687,7 @@ export function computeVerdict(
 
   if (decoded.innerUnlimited) {
     critical = true;
+    unlimitedApproval = true;
     reasons.push(
       'Multicall contains an unlimited approval inside.',
     );
@@ -685,6 +699,7 @@ export function computeVerdict(
   if (spender) {
     if (spender.honeypot === true) {
       critical = true;
+      flaggedContract = true;
       reasons.push('Spender flagged as a honeypot by GoPlus.');
     }
     if (!spender.hasCode) {
@@ -700,6 +715,7 @@ export function computeVerdict(
 
   if (!decoded.known) {
     caution = true;
+    unknownFunction = true;
     reasons.push(
       'Unknown selector: the function is in neither the local dictionary nor the 4byte directory.',
     );
@@ -719,19 +735,33 @@ export function computeVerdict(
   if (critical) {
     return {
       verdict: 'critical',
-      title: 'CRITICAL RISK: FLAGGED SPENDER',
+      title: translateStored(
+        flaggedContract
+          ? 'lib.calldata.verdictCriticalFlagged'
+          : unlimitedApproval
+            ? 'lib.calldata.verdictCriticalUnlimited'
+            : 'lib.calldata.verdictCritical',
+      ),
       reasons,
     };
   }
   if (caution) {
     return {
       verdict: 'caution',
-      title: 'CAUTION: UNVERIFIED / UNLIMITED APPROVAL',
+      title: translateStored(
+        unlimitedApproval
+          ? 'lib.calldata.verdictCautionUnlimited'
+          : unknownFunction
+            ? 'lib.calldata.verdictCautionUnknown'
+            : unverifiedTarget
+              ? 'lib.calldata.verdictCautionUnverified'
+              : 'lib.calldata.verdictCaution',
+      ),
       reasons,
     };
   }
   reasons.push(
     'Known function, verified target, and no unlimited approval.',
   );
-  return { verdict: 'safe', title: 'SAFE TO PROCEED', reasons };
+  return { verdict: 'safe', title: translateStored('lib.calldata.verdictSafe'), reasons };
 }

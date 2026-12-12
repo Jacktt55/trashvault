@@ -307,25 +307,56 @@ export async function fetchLiveYields(): Promise<YieldPool[]> {
   // (Lido, Aave, Ethena…) with realistic single-digit APYs that the
   // verified filter can actually showcase.
   const YIELD_CHAINS = new Set(['Ethereum', 'Arbitrum', 'Base']);
-  return json.data
-    .filter(
-      (p) =>
-        YIELD_CHAINS.has(p.chain) && p.apy > 0 && p.tvlUsd > 5_000_000,
-    )
+  const eligible = json.data.filter(
+    (p) =>
+      YIELD_CHAINS.has(p.chain) && p.apy > 0 && p.tvlUsd > 5_000_000,
+  );
+  const top = [...eligible]
     .sort((a, b) => b.tvlUsd - a.tvlUsd)
-    .slice(0, 12)
-    .map((p) => ({
-      id: `llama-${p.chain}-${p.project}-${p.symbol}`
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-'),
-      protocol: p.project,
-      pair: p.symbol,
-      chain: LLAMA_CHAIN_MAP[p.chain],
-      apy: Math.round(p.apy * 100) / 100,
-      tvlUsd: p.tvlUsd,
-      risk: deriveRisk(p.apy),
-      category: deriveCategory(p),
-    }));
+    .slice(0, 12);
+  // The top 12 by TVL can contain no pool at all for an idle
+  // asset the earn badge supports (ETH, for example: the slice
+  // is staking and stablecoin giants), so the badge silently
+  // never rendered for ETH or WETH holdings. Add the largest
+  // verified pool per idle symbol when it is missing. Largest
+  // by TVL, not highest APY, so the suggestion stays the most
+  // established pool rather than a thin high-yield outlier.
+  const IDLE_SYMBOLS: readonly (readonly string[])[] = [
+    ['USDT'],
+    ['USDC'],
+    ['DAI'],
+    ['ETH', 'WETH'],
+  ];
+  const seen = new Set(top);
+  for (const aliases of IDLE_SYMBOLS) {
+    const best = eligible
+      .filter(
+        (p) =>
+          p.tvlUsd >= 10_000_000 &&
+          p.apy <= 15 &&
+          p.symbol
+            .toUpperCase()
+            .split(/[^A-Z0-9]+/)
+            .some((token) => aliases.includes(token)),
+      )
+      .sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
+    if (best && !seen.has(best)) {
+      seen.add(best);
+      top.push(best);
+    }
+  }
+  return top.map((p) => ({
+    id: `llama-${p.chain}-${p.project}-${p.symbol}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-'),
+    protocol: p.project,
+    pair: p.symbol,
+    chain: LLAMA_CHAIN_MAP[p.chain],
+    apy: Math.round(p.apy * 100) / 100,
+    tvlUsd: p.tvlUsd,
+    risk: deriveRisk(p.apy),
+    category: deriveCategory(p),
+  }));
 }
 
 /* --------------------------- NFT metadata -------------------------- */
