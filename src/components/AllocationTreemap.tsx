@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   hierarchy,
   treemap,
@@ -49,6 +49,26 @@ interface AllocationTreemapProps {
 /** Beyond this many cells the tail folds into one Other cell. */
 const MAX_CELLS = 18;
 
+/** Cells under this share fold into Other: on a phone they render
+ * as unlabeled slivers that read as layout debris. */
+const MIN_CELL_PCT = 1.5;
+
+/**
+ * Treemap-only chain fills. Ethereum and Base brand blues sit too
+ * close once alpha-blended over the dark card, so Ethereum shifts
+ * lighter periwinkle and Arbitrum lighter sky here; the legend
+ * uses the same map so colors always match cells.
+ */
+const TREEMAP_COLORS: Record<string, string> = {
+  Ethereum: '#93a8f5',
+  Base: '#0052ff',
+  Arbitrum: '#38bdf8',
+};
+
+function cellColor(chainName: string, fallback: string): string {
+  return TREEMAP_COLORS[chainName] ?? fallback;
+}
+
 export default function AllocationTreemap({
   rows,
   loading,
@@ -60,6 +80,20 @@ export default function AllocationTreemap({
   const [wrapEl, setWrapEl] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<CellDatum | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const [tooltipSize, setTooltipSize] = useState({ w: 260, h: 104 });
+
+  // Measure the rendered tooltip so clamping uses its real size:
+  // width is max-content (bounded), so it varies with the content.
+  useLayoutEffect(() => {
+    const el = tooltipRef.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    setTooltipSize((prev) =>
+      prev.w === w && prev.h === h ? prev : { w, h },
+    );
+  }, [hover, width]);
 
   useEffect(() => {
     if (!wrapEl) return;
@@ -80,34 +114,31 @@ export default function AllocationTreemap({
       .sort((a, b) => b.value - a.value);
     const total = valued.reduce((s, x) => s + x.value, 0);
     if (total <= 0) return [];
-    const head = valued.slice(0, MAX_CELLS - 1);
-    const tail = valued.slice(MAX_CELLS - 1);
-    const out: CellDatum[] = head.map(({ row, value }) => {
+    // Head: cells big enough to read, capped; everything else
+    // (tiny shares and the long tail) folds into one Other cell.
+    // If every share is tiny, keep the largest ones instead.
+    let head = valued
+      .filter((x) => (x.value / total) * 100 >= MIN_CELL_PCT)
+      .slice(0, MAX_CELLS - 1);
+    if (head.length === 0) head = valued.slice(0, MAX_CELLS - 1);
+    const headSet = new Set(head);
+    const tail = valued.filter((x) => !headSet.has(x));
+    const toCell = ({ row, value }: (typeof valued)[number]): CellDatum => {
       const chain = chainInfo(row.chain);
       return {
         symbol: row.symbol,
         chainName: chain.name,
-        color: chain.color,
+        color: cellColor(chain.name, chain.color),
         value,
         pct: (value / total) * 100,
         balance: row.balance,
         change24h: row.change24h,
         row,
       };
-    });
+    };
+    const out: CellDatum[] = head.map(toCell);
     if (tail.length === 1) {
-      const { row, value } = tail[0];
-      const chain = chainInfo(row.chain);
-      out.push({
-        symbol: row.symbol,
-        chainName: chain.name,
-        color: chain.color,
-        value,
-        pct: (value / total) * 100,
-        balance: row.balance,
-        change24h: row.change24h,
-        row,
-      });
+      out.push(toCell(tail[0]));
     } else if (tail.length > 1) {
       const value = tail.reduce((s, x) => s + x.value, 0);
       out.push({
@@ -169,8 +200,8 @@ export default function AllocationTreemap({
   // most of the height has room in neither direction, and letting
   // the tooltip spill past the bottom edge gets it painted over
   // by the KPI cards that follow in the layout.
-  const TOOLTIP_W = 192;
-  const TOOLTIP_H = 104;
+  const TOOLTIP_W = tooltipSize.w;
+  const TOOLTIP_H = tooltipSize.h;
   const hoverLeaf = hover
     ? leaves.find((l) => l.data.cell === hover)
     : undefined;
@@ -227,7 +258,7 @@ export default function AllocationTreemap({
         <>
           <div
             ref={setWrapEl}
-            className="relative w-full"
+            className="relative w-full overflow-hidden rounded-md"
             style={{ height }}
             role="group"
             aria-label={
@@ -243,8 +274,13 @@ export default function AllocationTreemap({
             {leaves.map((leaf) => {
               const cell = leaf.data.cell;
               if (!cell) return null;
-              const w = leaf.x1 - leaf.x0;
-              const h = leaf.y1 - leaf.y0;
+              // Clamp inside the container: padding plus rounding
+              // must never let a cell spill past the grid edge.
+              const left = Math.max(0, Math.min(leaf.x0, width));
+              const top = Math.max(0, Math.min(leaf.y0, height));
+              const w = Math.max(0, Math.min(leaf.x1, width) - left);
+              const h = Math.max(0, Math.min(leaf.y1, height) - top);
+              if (w < 2 || h < 2) return null;
               const showSymbol = w >= 52 && h >= 32;
               const showPct = w >= 52 && h >= 54;
               const showValue = w >= 96 && h >= 78;
@@ -267,10 +303,10 @@ export default function AllocationTreemap({
                   onMouseEnter={() => setHover(cell)}
                   onFocus={() => setHover(cell)}
                   onBlur={() => setHover(null)}
-                  className="absolute overflow-hidden rounded-md border p-2 text-left align-top transition-[filter] duration-150 enabled:cursor-pointer enabled:hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-default"
+                  className="absolute flex flex-col items-start justify-start gap-0.5 overflow-hidden rounded-md border p-2.5 text-left transition-[filter] duration-150 enabled:cursor-pointer enabled:hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-default"
                   style={{
-                    left: leaf.x0,
-                    top: leaf.y0,
+                    left,
+                    top,
                     width: w,
                     height: h,
                     backgroundColor: `${cell.color}33`,
@@ -278,17 +314,17 @@ export default function AllocationTreemap({
                   }}
                 >
                   {showSymbol && (
-                    <span className="block truncate text-sm font-semibold text-ink">
+                    <span className="block max-w-full truncate text-base font-bold leading-tight tracking-tight text-ink">
                       {cell.symbol}
                     </span>
                   )}
                   {showPct && (
-                    <span className="block font-mono text-xs tabular-nums text-ink-2">
+                    <span className="block text-sm font-semibold leading-tight tracking-tight tabular-nums text-ink-2">
                       {formatDecimalPct(cell.pct)}
                     </span>
                   )}
                   {showValue && (
-                    <span className="block font-mono text-xs tabular-nums text-muted">
+                    <span className="block text-xs leading-tight tracking-tight tabular-nums text-muted">
                       {mask(formatMoney(cell.value))}
                     </span>
                   )}
@@ -297,10 +333,11 @@ export default function AllocationTreemap({
             })}
             {hover && hoverLeaf && (
               <div
-                className="pointer-events-none absolute z-30 w-48 rounded-lg border border-line bg-surface-solid px-3 py-2 shadow-lg"
+                ref={tooltipRef}
+                className="pointer-events-none absolute z-30 w-max max-w-[min(20rem,100%)] rounded-lg border border-line bg-surface-solid px-3 py-2 shadow-lg"
                 style={{ left: tooltipLeft, top: tooltipTop }}
               >
-                <p className="truncate text-sm font-semibold text-ink">
+                <p className="break-words text-sm font-semibold text-ink">
                   {hover.symbol}
                   {hover.chainName && (
                     <span className="ml-2 text-xs font-medium text-muted">
@@ -308,12 +345,12 @@ export default function AllocationTreemap({
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 truncate font-mono text-xs tabular-nums text-ink-2">
+                <p className="mt-0.5 break-words font-mono text-xs tracking-tight tabular-nums text-ink-2">
                   {mask(formatMoney(hover.value))} ·{' '}
                   {formatDecimalPct(hover.pct)}
                 </p>
                 {hover.balance !== undefined && (
-                  <p className="truncate font-mono text-xs tabular-nums text-muted">
+                  <p className="break-words font-mono text-xs tracking-tight tabular-nums text-muted">
                     {mask(
                       hover.balance.toLocaleString(
                         lang === 'id' ? 'id-ID' : 'en-US',
