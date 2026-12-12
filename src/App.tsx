@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -32,6 +34,10 @@ import ScrollProgress from './components/layout/ScrollProgress';
 import GasPill from './components/layout/GasPill';
 import WalletAddressPill from './components/layout/WalletAddressPill';
 import PortfolioSparkline from './components/PortfolioSparkline';
+// Lazy: d3-hierarchy only loads with the Overview treemap card.
+const AllocationTreemap = lazy(
+  () => import('./components/AllocationTreemap'),
+);
 import DetailDrawer from './components/layout/DetailDrawer';
 import TokenQuickInspector from './components/TokenQuickInspector';
 import Toast from './components/layout/Toast';
@@ -1408,6 +1414,22 @@ export default function App() {
                       })}
                   </ul>
                 </section>
+              )}
+
+              {activeWallet !== null && (
+                <Suspense
+                  fallback={
+                    <section className="bento-card rounded-xl border border-line bg-surface p-6">
+                      <div className="skeleton-shimmer h-[340px] rounded-lg" />
+                    </section>
+                  }
+                >
+                  <AllocationTreemap
+                    rows={portfolioRows}
+                    loading={balancesPending}
+                    onSelect={openTokenDrawer}
+                  />
+                </Suspense>
               )}
 
               <div

@@ -48,6 +48,18 @@ export const en = {
   'app.holdings.more': '+{count} more',
   'app.holdings.scanContract': 'Scan {symbol} contract on {chain}',
 
+  // Allocation treemap
+  'app.treemap.title': 'Allocation Map',
+  'app.treemap.subtitle':
+    'Sized by value, grouped and colored by chain. Select a cell for token details.',
+  'app.treemap.empty':
+    'No priced holdings yet, so there is nothing to map.',
+  'app.treemap.other': 'Other',
+  'app.treemap.cellLabel': '{symbol} on {chain}, {pct} of portfolio',
+  'app.treemap.otherLabel': 'Other holdings, {pct} of portfolio',
+  'app.treemap.summary':
+    'Allocation treemap. Largest holding {symbol} at {pct}.',
+
   // KPI cards
   'app.kpi.change24h': '24h Portfolio Change',
   'app.kpi.changeIn24h': '≈ {amount} in 24h',
@@ -267,6 +279,18 @@ export const id: Record<keyof typeof en, string> = {
   'app.holdings.viewDetails': 'Lihat detail {symbol}',
   'app.holdings.more': '+{count} lainnya',
   'app.holdings.scanContract': 'Scan kontrak {symbol} di {chain}',
+
+  // Allocation treemap
+  'app.treemap.title': 'Peta Alokasi',
+  'app.treemap.subtitle':
+    'Ukuran menurut nilai, dikelompokkan dan diwarnai per chain. Pilih sel untuk detail token.',
+  'app.treemap.empty':
+    'Belum ada kepemilikan berharga, jadi belum ada yang bisa dipetakan.',
+  'app.treemap.other': 'Lainnya',
+  'app.treemap.cellLabel': '{symbol} di {chain}, {pct} dari portofolio',
+  'app.treemap.otherLabel': 'Kepemilikan lainnya, {pct} dari portofolio',
+  'app.treemap.summary':
+    'Treemap alokasi. Kepemilikan terbesar {symbol} sebesar {pct}.',
 
   // KPI cards
   'app.kpi.change24h': 'Perubahan Portofolio 24 Jam',
