@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -32,6 +34,9 @@ import ScrollProgress from './components/layout/ScrollProgress';
 import GasPill from './components/layout/GasPill';
 import WalletAddressPill from './components/layout/WalletAddressPill';
 import PortfolioSparkline from './components/PortfolioSparkline';
+// Lazy so three.js ships in its own chunk and only loads when the
+// Overview hero mounts, never for the other views.
+const HeroCoin3D = lazy(() => import('./components/HeroCoin3D'));
 import DetailDrawer from './components/layout/DetailDrawer';
 import TokenQuickInspector from './components/TokenQuickInspector';
 import Toast from './components/layout/Toast';
@@ -1269,14 +1274,26 @@ export default function App() {
                     </button>
                     </div>
                   </div>
-                  {activeWallet !== null &&
-                    portfolioStats.hasPrice &&
-                    portfolioStats.changePct !== undefined && (
-                      <PortfolioSparkline
-                        total={portfolioStats.total}
-                        changePct={portfolioStats.changePct}
-                      />
-                    )}
+                  <div className="flex min-w-0 flex-col gap-4">
+                    <Suspense
+                      fallback={
+                        <div
+                          aria-hidden="true"
+                          className="h-40 w-full rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.16),transparent_62%)] sm:h-48 lg:h-52"
+                        />
+                      }
+                    >
+                      <HeroCoin3D />
+                    </Suspense>
+                    {activeWallet !== null &&
+                      portfolioStats.hasPrice &&
+                      portfolioStats.changePct !== undefined && (
+                        <PortfolioSparkline
+                          total={portfolioStats.total}
+                          changePct={portfolioStats.changePct}
+                        />
+                      )}
+                  </div>
                 </div>
               </section>
 
