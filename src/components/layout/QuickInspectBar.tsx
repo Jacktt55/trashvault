@@ -168,7 +168,7 @@ export function NotableWalletStrip({ state }: { state: QuickInspectState }) {
           </button>
         );
       })}
-      <ReadOnlyTrustPill className="ml-auto" />
+      <ReadOnlyTrustPill className="ml-auto max-sm:ml-0" />
     </section>
   );
 }

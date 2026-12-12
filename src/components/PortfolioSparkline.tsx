@@ -148,7 +148,7 @@ export default function PortfolioSparkline({
         {t('app.sparkline.illustrative')}
       </p>
       <div
-        className="mt-2 inline-flex gap-1 rounded-full border border-line bg-track p-1"
+        className="mt-2 inline-flex w-fit gap-1 self-start rounded-full border border-line bg-track p-1"
         role="tablist"
         aria-label={t('app.sparkline.timeframeAria')}
         title={t('app.sparkline.tooltip')}

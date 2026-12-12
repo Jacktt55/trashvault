@@ -30,7 +30,7 @@ export const wagmiConfig = createConfig({
     [bsc.id]: http('https://bsc-dataseed.binance.org'),
     [base.id]: http('https://mainnet.base.org'),
     [arbitrum.id]: http('https://arb1.arbitrum.io/rpc'),
-    [polygon.id]: http('https://polygon-rpc.com'),
+    [polygon.id]: http('https://polygon-bor-rpc.publicnode.com'),
   },
 });
 

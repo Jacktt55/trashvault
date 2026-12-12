@@ -1155,8 +1155,9 @@ export default function App() {
                 closeSignal={view}
               />
             </div>
-            {/* Active wallet address pill, right-aligned. */}
-            <div className="ml-auto">
+            {/* Active wallet address pill: right on sm+, wraps
+                left-aligned on mobile instead of dangling right. */}
+            <div className="ml-auto max-sm:ml-0">
               <WalletAddressPill address={activeWallet} />
             </div>
           </div>

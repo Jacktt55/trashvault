@@ -30,9 +30,8 @@ import {
 const RPC_ENDPOINTS = {
   ethereum: [
     'https://ethereum-rpc.publicnode.com',
-    'https://eth.llamarpc.com',
+    'https://eth.drpc.org',
     'https://cloudflare-eth.com',
-    'https://rpc.ankr.com/eth',
   ],
   bsc: [
     'https://bsc-dataseed.binance.org',
@@ -42,19 +41,16 @@ const RPC_ENDPOINTS = {
   ],
   base: [
     'https://mainnet.base.org',
-    'https://base.llamarpc.com',
     'https://base.publicnode.com',
   ],
   arbitrum: [
     'https://arb1.arbitrum.io/rpc',
     'https://arbitrum-one.publicnode.com',
-    'https://arbitrum.llamarpc.com',
   ],
   polygon: [
-    'https://polygon-rpc.com',
+    'https://polygon-bor-rpc.publicnode.com',
     'https://polygon-bor.publicnode.com',
-    'https://polygon.llamarpc.com',
-    'https://rpc.ankr.com/polygon',
+    'https://polygon.drpc.org',
   ],
 };
 

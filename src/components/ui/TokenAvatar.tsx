@@ -27,7 +27,11 @@ export default function TokenAvatar({
   chainColor,
   size = 32,
 }: TokenAvatarProps) {
-  const url = tokenIconUrl(chain, contract);
+  // TrustWallet's Base native logo is a plain blue square, so
+  // native ETH on Base gets a crisp inline SVG instead: Base
+  // blue circle, white ring cut, Ethereum diamond on top.
+  const isBaseNative = chain === 'base' && !contract;
+  const url = isBaseNative ? null : tokenIconUrl(chain, contract);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const showImg = url !== null && !failed;
@@ -41,7 +45,38 @@ export default function TokenAvatar({
       }}
       aria-hidden="true"
     >
-      {symbol.slice(0, 2)}
+      {isBaseNative ? (
+        <svg
+          viewBox="0 0 32 32"
+          className="absolute inset-0 h-full w-full"
+          role="img"
+          aria-label="ETH on Base"
+        >
+          <circle cx="16" cy="16" r="16" fill="#0052FF" />
+          <path
+            d="M16 5.5 23 16.2 16 20.4 9 16.2Z"
+            fill="#FFFFFF"
+            opacity="0.95"
+          />
+          <path d="M16 22.2 23 18.1 16 26.5 9 18.1Z" fill="#FFFFFF" opacity="0.75" />
+          <circle
+            cx="24.5"
+            cy="24.5"
+            r="5"
+            fill="#0052FF"
+            stroke="#FFFFFF"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M21.8 24.5h5.4"
+            stroke="#FFFFFF"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        symbol.slice(0, 2)
+      )}
       {showImg && (
         <img
           src={url}

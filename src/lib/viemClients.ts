@@ -9,9 +9,9 @@ import type { ChainId } from '../types';
  *
  * Each chain uses viem's `fallback()` transport with the same
  * ordered public endpoints as src/lib/rpc.ts, so a 429 / timeout
- * on one endpoint automatically retries the next. The first
- * transport per chain is the one named in the spec
- * (eth.llamarpc.com / mainnet.base.org / arb1.arbitrum.io).
+ * on one endpoint automatically retries the next. Dead endpoints
+ * (llamarpc 525, polygon-rpc 401) were removed 2026-12-13 after
+ * live probing; publicnode endpoints lead where verified.
  *
  * The Ethereum client is rebuildable: a user-supplied RPC URL
  * (Settings drawer) is prepended to the fallback list, so the
@@ -23,8 +23,8 @@ import type { ChainId } from '../types';
  * the map is a union, not a single narrowed type.
  */
 const DEFAULT_ETHEREUM_TRANSPORTS = [
-  http('https://eth.llamarpc.com'),
   http('https://ethereum-rpc.publicnode.com'),
+  http('https://eth.drpc.org'),
   http('https://cloudflare-eth.com'),
 ];
 
@@ -55,11 +55,7 @@ export function getEthereumClient() {
 const CLIENTS = {
   ethereum: createPublicClient({
     chain: mainnet,
-    transport: fallback([
-      http('https://eth.llamarpc.com'),
-      http('https://ethereum-rpc.publicnode.com'),
-      http('https://cloudflare-eth.com'),
-    ]),
+    transport: fallback(DEFAULT_ETHEREUM_TRANSPORTS),
   }),
   bsc: createPublicClient({
     chain: bsc,
@@ -73,7 +69,6 @@ const CLIENTS = {
     chain: base,
     transport: fallback([
       http('https://mainnet.base.org'),
-      http('https://base.llamarpc.com'),
       http('https://base.publicnode.com'),
     ]),
   }),
@@ -82,15 +77,14 @@ const CLIENTS = {
     transport: fallback([
       http('https://arb1.arbitrum.io/rpc'),
       http('https://arbitrum-one.publicnode.com'),
-      http('https://arbitrum.llamarpc.com'),
     ]),
   }),
   polygon: createPublicClient({
     chain: polygon,
     transport: fallback([
-      http('https://polygon-rpc.com'),
+      http('https://polygon-bor-rpc.publicnode.com'),
       http('https://polygon-bor.publicnode.com'),
-      http('https://polygon.llamarpc.com'),
+      http('https://polygon.drpc.org'),
     ]),
   }),
   solana: null,
