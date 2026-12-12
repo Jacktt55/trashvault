@@ -118,6 +118,18 @@ export const en = {
 
   // NFT grid + lookup
   'features.nft.noArtwork': 'No artwork in metadata',
+  'features.nft.loading': 'Loading NFTs from explorers…',
+  'features.nft.showSpam': 'Show suspected spam ({count})',
+  'features.nft.hideSpam': 'Hide suspected spam ({count})',
+  'features.nft.spamNote':
+    'Hidden by default. Artwork stays blurred so QR codes cannot be scanned.',
+  'features.nft.suspectedSpam': 'Suspected spam',
+  'features.nft.spamWarning':
+    'This looks like a scam airdrop. Never scan QR codes or visit sites promoted by unsolicited NFTs.',
+  'features.nft.allSpam':
+    'Every NFT found here looks like suspected spam. Use the toggle above to inspect them blurred.',
+  'features.nft.showMore': 'Show more',
+  'features.nft.showingCount': 'Showing {shown} of {total}',
   'features.nft.lookup.title': 'Check NFT',
   'features.nft.lookup.description':
     'Paste an ERC-721 contract address and token ID. Metadata is read on-chain (tokenURI) and shown below.',
@@ -146,7 +158,7 @@ export const en = {
   'features.security.approvals.description':
     "Token approvals to spenders, read directly from the chain (watchlist token × spender). Revoke ones you no longer use to reduce your wallet's attack surface.",
   'features.security.approvals.emptyClean':
-    'No active approvals, wallet is clean.',
+    'No approvals found among checked token and spender pairs.',
   'features.security.approvals.emptyCleanNote':
     'Read on-chain from watchlist token × spender.',
   'features.security.approvals.emptyNotRead':
@@ -334,6 +346,18 @@ export const id: Record<keyof typeof en, string> = {
 
   // NFT grid + lookup
   'features.nft.noArtwork': 'Tidak ada gambar di metadata',
+  'features.nft.loading': 'Memuat NFT dari explorer…',
+  'features.nft.showSpam': 'Tampilkan dugaan spam ({count})',
+  'features.nft.hideSpam': 'Sembunyikan dugaan spam ({count})',
+  'features.nft.spamNote':
+    'Disembunyikan secara default. Gambar tetap diburamkan agar kode QR tidak bisa dipindai.',
+  'features.nft.suspectedSpam': 'Dugaan spam',
+  'features.nft.spamWarning':
+    'Ini terlihat seperti airdrop penipuan. Jangan pernah memindai kode QR atau membuka situs yang dipromosikan NFT tak dikenal.',
+  'features.nft.allSpam':
+    'Semua NFT di sini terlihat seperti dugaan spam. Gunakan tombol di atas untuk memeriksanya dalam keadaan buram.',
+  'features.nft.showMore': 'Tampilkan lagi',
+  'features.nft.showingCount': 'Menampilkan {shown} dari {total}',
   'features.nft.lookup.title': 'Cek NFT',
   'features.nft.lookup.description':
     'Tempel alamat kontrak ERC-721 dan token ID. Metadata dibaca on-chain (tokenURI) dan ditampilkan di bawah.',
@@ -362,7 +386,7 @@ export const id: Record<keyof typeof en, string> = {
   'features.security.approvals.description':
     'Approval token ke spender, dibaca langsung dari chain (token watchlist × spender). Revoke yang sudah tidak dipakai untuk mengurangi permukaan serangan wallet kamu.',
   'features.security.approvals.emptyClean':
-    'Tidak ada approval aktif, wallet bersih.',
+    'Tidak ada approval ditemukan di antara pasangan token dan spender yang diperiksa.',
   'features.security.approvals.emptyCleanNote':
     'Dibaca on-chain dari token watchlist × spender.',
   'features.security.approvals.emptyNotRead':

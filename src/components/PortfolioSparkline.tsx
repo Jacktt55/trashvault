@@ -144,8 +144,11 @@ export default function PortfolioSparkline({
         />
         <circle cx={last.x} cy={last.y} r="3" fill={color} />
       </svg>
+      <p className="mt-2 text-[11px] leading-snug text-muted">
+        {t('app.sparkline.illustrative')}
+      </p>
       <div
-        className="mt-2.5 inline-flex gap-1 rounded-full border border-line bg-track p-1"
+        className="mt-2 inline-flex gap-1 rounded-full border border-line bg-track p-1"
         role="tablist"
         aria-label={t('app.sparkline.timeframeAria')}
         title={t('app.sparkline.tooltip')}

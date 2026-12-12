@@ -153,6 +153,53 @@ export function shortenAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
+/**
+ * True when a stored label is just a truncated rendering of the
+ * same address, in ANY truncation width. Entries saved before the
+ * 6…4 standard carry 8…6 labels (0xc0c0c3…b6dc57), so an exact
+ * string compare against shortenAddress() misses them and the
+ * header pill printed the address twice.
+ */
+export function isTruncatedAddressLabel(
+  label: string,
+  address: string,
+): boolean {
+  const m = /^(0x[0-9a-fA-F]+)…([0-9a-fA-F]+)$/.exec(label.trim());
+  if (!m) return false;
+  const addr = address.toLowerCase();
+  return (
+    addr.startsWith(m[1].toLowerCase()) &&
+    addr.endsWith(m[2].toLowerCase())
+  );
+}
+
+/**
+ * Round percentages to one decimal with the largest-remainder
+ * method so the displayed values sum to the rounded true total
+ * (exactly 100.0 when the slices cover the whole portfolio,
+ * instead of 100.1 from rounding each slice on its own).
+ */
+export function roundAllocationPcts(
+  pcts: readonly number[],
+): number[] {
+  if (pcts.length === 0) return [];
+  const targetTenths = Math.round(
+    pcts.reduce((s, p) => s + p, 0) * 10,
+  );
+  const floors = pcts.map((p) => Math.floor(p * 10));
+  let remainder = targetTenths - floors.reduce((s, f) => s + f, 0);
+  const byFraction = pcts
+    .map((p, i) => ({ i, frac: p * 10 - floors[i] }))
+    .sort((a, b) => b.frac - a.frac);
+  const tenths = [...floors];
+  for (const { i } of byFraction) {
+    if (remainder <= 0) break;
+    tenths[i] += 1;
+    remainder -= 1;
+  }
+  return tenths.map((t) => t / 10);
+}
+
 /* ---------------- DefiLlama protocol slug formatting ---------------- */
 
 /** Whole-slug special cases a generic Title-Caser would mangle. */

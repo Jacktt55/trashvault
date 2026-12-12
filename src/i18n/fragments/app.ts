@@ -147,6 +147,8 @@ export const en = {
   'app.sparkline.tooltip':
     '24H is read live from the portfolio change; 7D / 30D / ALL are illustrative extrapolations of the same live move, no history endpoint exists.',
   'app.sparkline.all': 'ALL',
+  'app.sparkline.illustrative':
+    'Illustrative trend: 24H is live, longer ranges extrapolate the same move.',
 
   // Share card modal
   'app.share.downloadedToast': 'Flex card downloaded as PNG.',
@@ -367,6 +369,8 @@ export const id: Record<keyof typeof en, string> = {
   'app.sparkline.tooltip':
     '24H dibaca live dari perubahan portofolio; 7D / 30D / ALL adalah ekstrapolasi ilustratif dari pergerakan live yang sama, tidak ada endpoint riwayat.',
   'app.sparkline.all': 'SEMUA',
+  'app.sparkline.illustrative':
+    'Tren ilustratif: 24H live, rentang lebih panjang mengekstrapolasi pergerakan yang sama.',
 
   // Share card modal
   'app.share.downloadedToast': 'Flex card terunduh sebagai PNG.',

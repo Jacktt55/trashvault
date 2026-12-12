@@ -11,7 +11,10 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/useLanguage';
-import { shortenAddress } from '../../lib/format';
+import {
+  isTruncatedAddressLabel,
+  shortenAddress,
+} from '../../lib/format';
 import { resolveAddressInput } from '../../lib/ens';
 import type {
   AddEntryResult,
@@ -138,8 +141,24 @@ export default function WalletSwitcher({
             : null;
   // Entries added without a custom label carry their shortened
   // address as the label, don't render the same address twice.
+  // Older entries use a wider truncation (8…6) than the current
+  // 6…4 standard, so compare by address, not by exact string.
+  const pillFullAddress =
+    selection.kind === 'all'
+      ? null
+      : (selectedEntry?.address ??
+        connectedAddress ??
+        manualAddress ??
+        null);
   const pillAddress =
-    rawPillAddress && pillLabel !== rawPillAddress ? rawPillAddress : null;
+    rawPillAddress &&
+    pillLabel !== rawPillAddress &&
+    !(
+      pillFullAddress &&
+      isTruncatedAddressLabel(pillLabel, pillFullAddress)
+    )
+      ? rawPillAddress
+      : null;
 
   const isActive = (kind: WatchlistSelection['kind'], id?: string): boolean => {
     if (selection.kind !== kind) return false;

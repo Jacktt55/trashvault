@@ -79,9 +79,11 @@ import {
   formatProtocolName,
   formatUnits,
   isAddress,
+  roundAllocationPcts,
   roundToCents,
   shortenAddress,
 } from './lib/format';
+import { isSuspectedSpamNft } from './lib/nftSpam';
 import { useSettings } from './lib/settings';
 import { useLanguage } from './i18n/useLanguage';
 import { findWatch } from './lib/live';
@@ -655,14 +657,20 @@ export default function App() {
       }
     }
     const total = [...bySymbol.values()].reduce((s, x) => s + x.value, 0);
-    return [...bySymbol.values()]
+    const top = [...bySymbol.values()]
       .sort((a, b) => b.value - a.value)
-      .slice(0, 5)
-      .map((x) => ({
-        label: x.label,
-        pct: total > 0 ? (x.value / total) * 100 : 0,
-        color: x.color,
-      }));
+      .slice(0, 5);
+    // Largest-remainder rounding: displayed legend percentages sum
+    // to the rounded true total (100.0 when these slices are the
+    // whole portfolio), never 100.1.
+    const pcts = roundAllocationPcts(
+      top.map((x) => (total > 0 ? (x.value / total) * 100 : 0)),
+    );
+    return top.map((x, i) => ({
+      label: x.label,
+      pct: pcts[i],
+      color: x.color,
+    }));
   }, [portfolioRows]);
 
   /**
@@ -2000,19 +2008,33 @@ export default function App() {
 
         {drawer?.kind === 'nft' && (
           <div className="space-y-4 text-sm">
-            <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-2">
+            <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-2">
               {drawer.nft.imageUrl ? (
                 <img
                   src={drawer.nft.imageUrl}
                   alt={drawer.nft.title}
-                  className="aspect-square h-full w-full object-cover"
+                  className={`aspect-square h-full w-full object-cover ${
+                    isSuspectedSpamNft(drawer.nft)
+                      ? 'scale-110 blur-xl'
+                      : ''
+                  }`}
                 />
               ) : (
                 <span className="px-4 text-center text-xs text-muted">
                   {t('app.drawer.noArtwork')}
                 </span>
               )}
+              {isSuspectedSpamNft(drawer.nft) && (
+                <span className="absolute left-3 top-3 rounded-full bg-amber px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-black">
+                  {t('features.nft.suspectedSpam')}
+                </span>
+              )}
             </div>
+            {isSuspectedSpamNft(drawer.nft) && (
+              <p className="rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs leading-relaxed text-amber">
+                {t('features.nft.spamWarning')}
+              </p>
+            )}
             <p className="leading-relaxed text-ink-2">
               {t('app.drawer.nftNote')}
             </p>
