@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { encodeFunctionData, parseAbiItem, parseEther } from 'viem';
 import {
   FileSearch,
@@ -6,8 +6,8 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from 'lucide-react';
-import { CHAINS } from '../data';
-import { isAddress, shortenAddress } from '../lib/format';
+import { CHAINS, chainInfo } from '../data';
+import { formatUnits, isAddress, shortenAddress } from '../lib/format';
 import {
   MAX_UINT256,
   computeVerdict,
@@ -23,7 +23,9 @@ import {
   scanContractRisk,
   type ContractRiskResult,
 } from '../lib/live';
-import type { Address, ChainId } from '../types';
+import type { Address, ChainId, LiveTx } from '../types';
+import { rpcRequest } from '../lib/rpc';
+import SegmentedControl from './ui/SegmentedControl';
 import Badge from './ui/Badge';
 import { useLanguage } from '../i18n/useLanguage';
 import type { TranslationKey } from '../i18n/translations';
@@ -152,8 +154,40 @@ function ReputationCard({
  * menandatangani apa pun. Semua decoding lokal (viem); hanya lookup
  * selector tak dikenal dan pemeriksaan reputasi yang memakai API publik.
  */
-export default function CalldataDecoder() {
+export interface DecoderRequest {
+  hash: string;
+  chain: ChainId;
+  nonce: number;
+}
+
+interface CalldataDecoderProps {
+  /** Tx-hash decode request from an Activity row. */
+  request?: DecoderRequest | null;
+  /**
+   * Loaded activity for the active wallet, used for the prior
+   * interaction check. Null means not loaded, reported honestly
+   * as unknown instead of guessed.
+   */
+  activityTxs?: readonly LiveTx[] | null;
+}
+
+interface FetchedTx {
+  hash: string;
+  chain: ChainId;
+  from: string;
+  to: string | null;
+  valueWei: bigint;
+  input: string;
+}
+
+export default function CalldataDecoder({
+  request = null,
+  activityTxs = null,
+}: CalldataDecoderProps) {
   const { t } = useLanguage();
+  const [mode, setMode] = useState<'calldata' | 'hash'>('calldata');
+  const [txHash, setTxHash] = useState('');
+  const [fetchedTx, setFetchedTx] = useState<FetchedTx | null>(null);
   const [to, setTo] = useState('');
   const [chain, setChain] = useState<ChainId>('ethereum');
   const [data, setData] = useState('');
@@ -222,31 +256,41 @@ export default function CalldataDecoder() {
     );
   }
 
-  async function runDecode(): Promise<void> {
-    const target = to.trim();
+  async function runDecode(overrides?: {
+    target: string;
+    chain: ChainId;
+    calldata: string;
+    valueWei: bigint;
+  }): Promise<void> {
+    const target = overrides?.target ?? to.trim();
     if (!isAddress(target)) {
       setError('misc.calldata.errorInvalidTarget');
       return;
     }
-    const calldata = data.trim() === '' ? '0x' : data.trim();
+    const calldata =
+      overrides?.calldata ?? (data.trim() === '' ? '0x' : data.trim());
     if (!/^0x[0-9a-fA-F]*$/.test(calldata) || calldata.length % 2 !== 0) {
       setError('misc.calldata.errorInvalidCalldata');
       return;
     }
-    let valueWei = 0n;
-    try {
-      valueWei =
-        valueEth.trim() === ''
-          ? 0n
-          : parseEther(valueEth.trim() as `${number}`);
-    } catch {
-      setError('misc.calldata.errorInvalidValue');
-      return;
+    const decodeChain = overrides?.chain ?? chain;
+    let valueWei = overrides?.valueWei ?? 0n;
+    if (!overrides) {
+      try {
+        valueWei =
+          valueEth.trim() === ''
+            ? 0n
+            : parseEther(valueEth.trim() as `${number}`);
+      } catch {
+        setError('misc.calldata.errorInvalidValue');
+        return;
+      }
     }
     setError('');
     setStatus('checking');
     setDecoded(null);
     setVerdict(null);
+    if (!overrides) setFetchedTx(null);
 
     let result = decodeCalldata(calldata);
     if (!result.known && result.selector) {
@@ -265,9 +309,9 @@ export default function CalldataDecoder() {
 
     const subject = (result.spender ?? result.operator) as Address | undefined;
     const [targetResult, spenderResult] = await Promise.all([
-      scanContractRisk(target, chain).catch(() => null),
+      scanContractRisk(target, decodeChain).catch(() => null),
       subject
-        ? scanContractRisk(subject, chain).catch(() => null)
+        ? scanContractRisk(subject, decodeChain).catch(() => null)
         : Promise.resolve(null),
     ]);
 
@@ -285,11 +329,164 @@ export default function CalldataDecoder() {
     setStatus('done');
   }
 
+  /**
+   * Tx hash lookup: fetch to, value, and input via public RPC
+   * (eth_getTransactionByHash), trying the selected chain first
+   * and then the other supported EVM chains, then run the exact
+   * same decode and reputation flow as pasted calldata.
+   */
+  async function runHashLookup(
+    hashInput: string,
+    preferredChain: ChainId,
+  ): Promise<void> {
+    const hash = hashInput.trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) {
+      setError('misc.calldata.errorInvalidHash');
+      return;
+    }
+    setError('');
+    setStatus('checking');
+    setDecoded(null);
+    setVerdict(null);
+    setFetchedTx(null);
+    const order = [
+      preferredChain,
+      ...EVM_CHAINS.map((c) => c.id).filter((id) => id !== preferredChain),
+    ];
+    let found: FetchedTx | null = null;
+    let anyRpcAnswered = false;
+    for (const candidate of order) {
+      try {
+        const raw = (await rpcRequest(
+          candidate,
+          'eth_getTransactionByHash',
+          [hash],
+        )) as {
+          from?: string;
+          to?: string | null;
+          value?: string;
+          input?: string;
+        } | null;
+        anyRpcAnswered = true;
+        if (raw && typeof raw.from === 'string') {
+          found = {
+            hash,
+            chain: candidate,
+            from: raw.from,
+            to: typeof raw.to === 'string' ? raw.to : null,
+            valueWei:
+              typeof raw.value === 'string' ? BigInt(raw.value) : 0n,
+            input:
+              typeof raw.input === 'string' && raw.input !== ''
+                ? raw.input
+                : '0x',
+          };
+          break;
+        }
+      } catch {
+        // RPC outage on this chain, try the next one.
+      }
+    }
+    if (!found) {
+      setStatus('idle');
+      setError(
+        anyRpcAnswered
+          ? 'misc.calldata.errorTxNotFound'
+          : 'misc.calldata.errorTxLookupFailed',
+      );
+      return;
+    }
+    setFetchedTx(found);
+    setChain(found.chain);
+    if (found.to === null) {
+      // Contract creation: nothing to decode against a target,
+      // show the fetched facts with an honest empty verdict path.
+      setStatus('done');
+      setDecoded(decodeCalldata(found.input));
+      setTargetRisk(null);
+      setSpenderRisk(null);
+      setVerdict(
+        computeVerdict(decodeCalldata(found.input), null, null, found.valueWei),
+      );
+      return;
+    }
+    setTo(found.to);
+    setData(found.input);
+    setValueEth(
+      found.valueWei === 0n ? '' : formatUnits(found.valueWei, 18),
+    );
+    await runDecode({
+      target: found.to,
+      chain: found.chain,
+      calldata: found.input,
+      valueWei: found.valueWei,
+    });
+  }
+
+  /** Activity Decode action: prefill and look up immediately. */
+  const handledNonceRef = useRef(0);
+  useEffect(() => {
+    if (!request || request.nonce === handledNonceRef.current) return;
+    handledNonceRef.current = request.nonce;
+    setMode('hash');
+    setTxHash(request.hash);
+    setChain(request.chain);
+    void runHashLookup(request.hash, request.chain);
+    // runHashLookup reads current state setters only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
+
   const subjectAddress = decoded?.spender ?? decoded?.operator ?? null;
   const subjectLabel = decoded?.spender
     ? t('misc.calldata.spender')
     : decoded?.operator
       ? t('misc.calldata.operator')
+      : null;
+
+  /**
+   * Plain-language action summary plus contract warnings for a
+   * fetched transaction. Prior interaction reads the loaded
+   * activity of the active wallet, excluding this very hash; when
+   * activity is not loaded the state is unknown, never guessed.
+   */
+  const fetchedTarget = fetchedTx?.to ?? null;
+  const priorInteraction: boolean | null =
+    fetchedTx === null || fetchedTarget === null
+      ? null
+      : activityTxs === null
+        ? null
+        : activityTxs.some(
+            (tx) =>
+              tx.hash.toLowerCase() !== fetchedTx.hash.toLowerCase() &&
+              (tx.to?.toLowerCase() === fetchedTarget.toLowerCase() ||
+                tx.from.toLowerCase() === fetchedTarget.toLowerCase()),
+          );
+  const summaryText =
+    fetchedTx !== null && decoded !== null
+      ? fetchedTx.to === null
+        ? t('misc.calldata.txCreation')
+        : decoded.functionName === null &&
+            (fetchedTx.input === '0x' || fetchedTx.input === '')
+          ? t('misc.calldata.summaryTransfer', {
+              amount: formatUnits(fetchedTx.valueWei, 18),
+              symbol: chainInfo(fetchedTx.chain).nativeSymbol,
+              target: shortenAddress(fetchedTx.to),
+            })
+          : fetchedTx.valueWei > 0n
+            ? t('misc.calldata.summaryCall', {
+                function:
+                  decoded.functionName ??
+                  t('misc.calldata.unknownFunction'),
+                target: shortenAddress(fetchedTx.to),
+                amount: formatUnits(fetchedTx.valueWei, 18),
+                symbol: chainInfo(fetchedTx.chain).nativeSymbol,
+              })
+            : t('misc.calldata.summaryCallNoValue', {
+                function:
+                  decoded.functionName ??
+                  t('misc.calldata.unknownFunction'),
+                target: shortenAddress(fetchedTx.to),
+              })
       : null;
 
   const verdictStyle =
@@ -311,6 +508,62 @@ export default function CalldataDecoder() {
         {t('misc.calldata.description')}
       </p>
 
+      <div className="mb-3">
+        <SegmentedControl
+          options={
+            [
+              { id: 'calldata', label: t('misc.calldata.modeCalldata') },
+              { id: 'hash', label: t('misc.calldata.modeTxHash') },
+            ] as const
+          }
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
+            setError('');
+          }}
+          ariaLabel={t('misc.calldata.modeAria')}
+        />
+      </div>
+
+      {mode === 'hash' ? (
+        <>
+          <div className="grid gap-2.5 md:grid-cols-[180px_1fr]">
+            <select
+              value={chain}
+              onChange={(e) => setChain(e.target.value as ChainId)}
+              aria-label={t('misc.calldata.chain')}
+              className="rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+            >
+              {EVM_CHAINS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <input
+              value={txHash}
+              onChange={(e) => setTxHash(e.target.value)}
+              type="text"
+              spellCheck={false}
+              placeholder={t('misc.calldata.hashPlaceholder')}
+              aria-label={t('misc.calldata.hashAria')}
+              className="min-w-0 rounded-lg border border-line bg-bg px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+            />
+          </div>
+          <div className="mt-3">
+            <button
+              onClick={() => void runHashLookup(txHash, chain)}
+              disabled={status === 'checking'}
+              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            >
+              {status === 'checking'
+                ? t('misc.calldata.lookingUp')
+                : t('misc.calldata.lookupDecode')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
       <div className="grid gap-2.5 md:grid-cols-[180px_1fr]">
         <select
           value={chain}
@@ -391,6 +644,8 @@ export default function CalldataDecoder() {
           transfer
         </button>
       </div>
+        </>
+      )}
       {error !== '' && (
         <p className="mt-2 text-sm text-loss">{t(error)}</p>
       )}
@@ -424,6 +679,50 @@ export default function CalldataDecoder() {
               ))}
             </ul>
           </div>
+
+          {/* Plain-language summary for a fetched transaction */}
+          {fetchedTx !== null && summaryText !== null && (
+            <div className="rounded-lg border border-line bg-bg p-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="blue">
+                  {t('misc.calldata.foundOnChain', {
+                    chain: chainInfo(fetchedTx.chain).name,
+                  })}
+                </Badge>
+                {targetRisk !== null &&
+                  targetRisk.hasCode &&
+                  !targetRisk.verified && (
+                    <Badge variant="amber">
+                      <TriangleAlert className="h-3 w-3" />
+                      {t('misc.calldata.warnUnverified')}
+                    </Badge>
+                  )}
+                {priorInteraction === false && (
+                  <Badge variant="amber">
+                    <TriangleAlert className="h-3 w-3" />
+                    {t('misc.calldata.warnNoPriorInteraction')}
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-2 text-base font-semibold text-ink">
+                {summaryText}
+              </p>
+              <p className="mt-1 font-mono text-xs text-muted">
+                {t('misc.calldata.txFrom', {
+                  address: shortenAddress(fetchedTx.from),
+                })}
+                {fetchedTx.to !== null &&
+                  ` · ${t('misc.calldata.txTo', {
+                    address: shortenAddress(fetchedTx.to),
+                  })}`}
+              </p>
+              {priorInteraction === null && fetchedTx.to !== null && (
+                <p className="mt-1 text-xs text-muted">
+                  {t('misc.calldata.priorInteractionUnknown')}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Decoded function */}
           <div className="rounded-lg border border-line bg-bg p-4">

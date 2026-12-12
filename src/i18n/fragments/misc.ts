@@ -77,6 +77,33 @@ export const en = {
   'misc.calldata.repOwner': 'Owner',
   'misc.calldata.repNoResponse':
     'Reputation check did not respond (RPC / GoPlus / Sourcify), the verdict uses only the data available.',
+  'misc.calldata.modeCalldata': 'Calldata',
+  'misc.calldata.modeTxHash': 'Tx Hash',
+  'misc.calldata.modeAria': 'Decoder input mode',
+  'misc.calldata.hashPlaceholder': 'Transaction hash: 0x…',
+  'misc.calldata.hashAria': 'Transaction hash',
+  'misc.calldata.lookupDecode': 'Look Up & Decode',
+  'misc.calldata.lookingUp': 'Looking up…',
+  'misc.calldata.errorInvalidHash':
+    'Invalid transaction hash: must be 0x followed by 64 hex characters.',
+  'misc.calldata.errorTxNotFound':
+    'Transaction not found on the selected chain or the other supported chains. Check the hash and chain.',
+  'misc.calldata.errorTxLookupFailed':
+    'Transaction lookup failed: RPC not responding. Try again.',
+  'misc.calldata.foundOnChain': 'Found on {chain}',
+  'misc.calldata.summaryTransfer':
+    'Sends {amount} {symbol} to {target}.',
+  'misc.calldata.summaryCall':
+    'Calls {function} on {target} with {amount} {symbol} attached.',
+  'misc.calldata.summaryCallNoValue':
+    'Calls {function} on {target} with no native value attached.',
+  'misc.calldata.warnUnverified': 'Unverified contract',
+  'misc.calldata.warnNoPriorInteraction': 'No prior wallet interaction',
+  'misc.calldata.priorInteractionUnknown':
+    'Prior interaction unknown: activity for the active wallet is not loaded.',
+  'misc.calldata.txFrom': 'From {address}',
+  'misc.calldata.txTo': 'To {address}',
+  'misc.calldata.txCreation': 'Contract creation transaction',
 
   // ---- Token quick inspector ----
   'misc.inspector.combinedBalance': 'Combined balance',
@@ -234,6 +261,33 @@ export const id: Record<keyof typeof en, string> = {
   'misc.calldata.repOwner': 'Pemilik',
   'misc.calldata.repNoResponse':
     'Pemeriksaan reputasi tidak merespons (RPC / GoPlus / Sourcify), verdict hanya memakai data yang tersedia.',
+  'misc.calldata.modeCalldata': 'Calldata',
+  'misc.calldata.modeTxHash': 'Hash Tx',
+  'misc.calldata.modeAria': 'Mode input decoder',
+  'misc.calldata.hashPlaceholder': 'Hash transaksi: 0x…',
+  'misc.calldata.hashAria': 'Hash transaksi',
+  'misc.calldata.lookupDecode': 'Cari & Decode',
+  'misc.calldata.lookingUp': 'Mencari…',
+  'misc.calldata.errorInvalidHash':
+    'Hash transaksi tidak valid: harus 0x diikuti 64 karakter hex.',
+  'misc.calldata.errorTxNotFound':
+    'Transaksi tidak ditemukan di chain terpilih maupun chain lain yang didukung. Periksa hash dan chain-nya.',
+  'misc.calldata.errorTxLookupFailed':
+    'Pencarian transaksi gagal: RPC tidak merespons. Coba lagi.',
+  'misc.calldata.foundOnChain': 'Ditemukan di {chain}',
+  'misc.calldata.summaryTransfer':
+    'Mengirim {amount} {symbol} ke {target}.',
+  'misc.calldata.summaryCall':
+    'Memanggil {function} di {target} dengan {amount} {symbol} terlampir.',
+  'misc.calldata.summaryCallNoValue':
+    'Memanggil {function} di {target} tanpa nilai token asli terlampir.',
+  'misc.calldata.warnUnverified': 'Kontrak belum terverifikasi',
+  'misc.calldata.warnNoPriorInteraction': 'Belum pernah interaksi dengan wallet',
+  'misc.calldata.priorInteractionUnknown':
+    'Interaksi sebelumnya tidak diketahui: aktivitas wallet aktif belum dimuat.',
+  'misc.calldata.txFrom': 'Dari {address}',
+  'misc.calldata.txTo': 'Ke {address}',
+  'misc.calldata.txCreation': 'Transaksi pembuatan kontrak',
 
   // ---- Token quick inspector ----
   'misc.inspector.combinedBalance': 'Saldo gabungan',

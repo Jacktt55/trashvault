@@ -53,6 +53,20 @@ import {
   QuickInspectToast,
 } from './components/layout/QuickInspectBar';
 import TokenAvatar from './components/ui/TokenAvatar';
+import ChainFilterPills, {
+  type ChainFilter,
+} from './components/ui/ChainFilterPills';
+import YieldBadge from './components/ui/YieldBadge';
+import { resolveAddressInput } from './lib/ens';
+import {
+  approvalExposure as computeApprovalExposure,
+  bestYieldForSymbol,
+  chainTotals,
+  isIdleYieldAsset,
+  parseWalletParam,
+  walletHygiene,
+  withWalletParam,
+} from './lib/upgrades';
 import { useQuickInspect } from './hooks/useQuickInspect';
 import Badge from './components/ui/Badge';
 import SkeletonRow from './components/ui/SkeletonRow';
@@ -237,7 +251,28 @@ export default function App() {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { mask } = usePrivacy();
+  const { mask, privateMode } = usePrivacy();
+  /**
+   * Shared chain filter for Holdings, Token Portfolio, and
+   * Activity: one selection in App so every surface filters the
+   * same way. 'all' shows every chain.
+   */
+  const [chainFilter, setChainFilter] = useState<ChainFilter>('all');
+  /** Token the yield tab is pre-filtered for, from an earn badge. */
+  const [yieldTokenFilter, setYieldTokenFilter] = useState<string | null>(
+    null,
+  );
+  /** Pending tx-hash decode request from an Activity row. */
+  const [decoderRequest, setDecoderRequest] = useState<{
+    hash: string;
+    chain: ChainId;
+    nonce: number;
+  } | null>(null);
+  /** Sequential revoke-all progress, null when not running. */
+  const [revokeAllProgress, setRevokeAllProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   /**
    * Centralized preferences (Settings drawer): base currency,
    * dust threshold, refresh interval, custom RPC. The dust
@@ -346,7 +381,10 @@ export default function App() {
    */
   const walletActivity = useWalletActivity(
     activeWallets,
-    view === 'activity' || exportReportOpen || drawer?.kind === 'token',
+    view === 'activity' ||
+      exportReportOpen ||
+      drawer?.kind === 'token' ||
+      (view === 'security' && securityTab === 'decoder'),
   );
   const walletNfts = useWalletNfts(
     activeWallets,
@@ -786,38 +824,63 @@ export default function App() {
   }, [activeWallet, effectiveApprovals, effectiveApprovalsLive]);
 
   /**
-   * Approval exposure, computed from real data, never hardcoded.
-   * Per approval: the USD value of the approved token the wallet
-   * actually holds (balance × live price). Unlimited allowances
-   * expose the full balance; concrete allowances (e.g. "10 BNB")
-   * expose min(allowance, balance). Rows without a live price
-   * contribute $0.
+   * Approval exposure from real balances and live prices, deduped
+   * per token and chain so one balance approved to several
+   * unlimited spenders counts once (lib/upgrades). The KPI card
+   * reads totalUsd; the Allowances summary reads unlimitedUsd.
    */
-  const approvalExposure = useMemo(() => {
-    if (effectiveApprovals === null) return null;
-    let atRisk = 0;
-    for (const a of effectiveApprovals) {
-      const rows = portfolioRows.filter(
-        (r) =>
-          r.symbol === a.token &&
-          r.chain === a.chain &&
-          r.priceUsd !== undefined,
-      );
-      if (rows.length === 0) continue;
-      const balance = rows.reduce((s, r) => s + r.balance, 0);
-      const price = rows[0].priceUsd ?? 0;
-      if (a.allowance === 'Unlimited') {
-        atRisk += balance * price;
-      } else {
-        const m = a.allowance.match(/([\d.]+)/);
-        const amt = m ? Number.parseFloat(m[1]) : Number.NaN;
-        if (Number.isFinite(amt)) {
-          atRisk += Math.min(amt, balance) * price;
-        }
-      }
-    }
-    return { count: effectiveApprovals.length, atRisk };
-  }, [effectiveApprovals, portfolioRows]);
+  const exposure = useMemo(
+    () =>
+      effectiveApprovals === null
+        ? null
+        : computeApprovalExposure(effectiveApprovals, portfolioRows),
+    [effectiveApprovals, portfolioRows],
+  );
+  const approvalExposure =
+    exposure === null || effectiveApprovals === null
+      ? null
+      : { count: effectiveApprovals.length, atRisk: exposure.totalUsd };
+  const hygiene =
+    exposure === null || effectiveApprovals === null
+      ? null
+      : walletHygiene(effectiveApprovals, exposure);
+  /** Unlimited approvals the connected wallet itself can revoke. */
+  const revocableUnlimited = useMemo(
+    () =>
+      (effectiveApprovals ?? []).filter(
+        (a) =>
+          a.allowance === 'Unlimited' &&
+          revokeGate({
+            isConnected,
+            connectedAddress: (wagmiAddress as Address | undefined) ?? null,
+            ownerAddress: a.walletAddress ?? activeWallet,
+            ownerLabel: a.walletLabel,
+          }).canRevoke &&
+          revokeStates[a.id]?.status !== 'revoked',
+      ),
+    [effectiveApprovals, isConnected, wagmiAddress, activeWallet, revokeStates],
+  );
+
+  /**
+   * Chain filter pill data: per-chain USD totals from portfolio
+   * rows, plus chains seen only in Activity so their pill still
+   * renders above the Activity Log.
+   */
+  const chainFilterChains = useMemo(
+    () =>
+      chainTotals(
+        portfolioRows,
+        (walletActivity.data?.txs ?? []).map((tx) => tx.chain),
+      ),
+    [portfolioRows, walletActivity.data],
+  );
+  const filteredHoldings = useMemo(
+    () =>
+      chainFilter === 'all'
+        ? displayedHoldings
+        : displayedHoldings.filter((r) => r.chain === chainFilter),
+    [displayedHoldings, chainFilter],
+  );
 
   function handleApplyWallet(address: Address): void {
     setWallet(address);
@@ -836,6 +899,15 @@ export default function App() {
   function handleDisconnectWallet(): void {
     if (isConnected) disconnect();
     setWallet(null);
+    // Clear the shareable wallet parameter right away; the sync
+    // effect also clears it once the active wallet settles to null.
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname +
+        withWalletParam(window.location.search, null) +
+        window.location.hash,
+    );
     window.localStorage.removeItem('web3hub-wallet');
     watchlist.select({ kind: 'connected' });
     setWalletModalOpen(false);
@@ -904,6 +976,91 @@ export default function App() {
     watchlistEntries: watchlist.entries,
   });
 
+  /**
+   * Shareable wallet URL. On first load a ?wallet= or ?address=
+   * parameter auto-inspects that wallet (address or ENS, validated
+   * through the same resolver as the search bar; invalid values
+   * toast and clear). Afterwards the active inspected wallet is
+   * synced back to ?wallet= with history.replaceState, preserving
+   * the ENS name when that is how the wallet was entered, and the
+   * parameter clears on disconnect or in aggregated mode. The
+   * pending ref stops the sync effect from wiping the parameter
+   * before the initial inspection has run.
+   */
+  const urlParamPendingRef = useRef(
+    typeof window !== 'undefined' &&
+      parseWalletParam(window.location.search) !== null,
+  );
+  const syncWalletUrl = useCallback((value: string | null): void => {
+    const next =
+      window.location.pathname +
+      withWalletParam(window.location.search, value) +
+      window.location.hash;
+    window.history.replaceState(null, '', next);
+  }, []);
+
+  useEffect(() => {
+    if (!urlParamPendingRef.current) return;
+    const param = parseWalletParam(window.location.search);
+    if (param === null) {
+      urlParamPendingRef.current = false;
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const resolved = await resolveAddressInput(param);
+      if (cancelled) return;
+      urlParamPendingRef.current = false;
+      if (!resolved.ok) {
+        syncWalletUrl(null);
+        showToast(resolved.error);
+        return;
+      }
+      const result = handleQuickInspect(
+        resolved.address,
+        resolved.ensName,
+      );
+      if (!result.ok) {
+        syncWalletUrl(null);
+        showToast(result.error);
+        return;
+      }
+      syncWalletUrl(resolved.ensName ?? resolved.address);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Initial load only; handleQuickInspect reads the first-render
+    // watchlist, which is exactly the persisted state to merge with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const activeEnsName = activeWallets[0]?.ensName ?? null;
+  useEffect(() => {
+    if (urlParamPendingRef.current) return;
+    if (isAggregated || activeWallet === null) {
+      syncWalletUrl(null);
+      return;
+    }
+    syncWalletUrl(activeEnsName ?? activeWallet);
+  }, [activeWallet, activeEnsName, isAggregated, syncWalletUrl]);
+
+  /** Earn badge: jump to DeFi Yield & Risk filtered for the token. */
+  function handleYieldSuggestion(symbol: string): void {
+    setYieldTokenFilter(symbol.toUpperCase());
+    setCryptoTab('yields');
+    setView('crypto');
+  }
+
+  /** Activity Decode action: open the decoder on this tx hash. */
+  const decoderNonceRef = useRef(0);
+  function handleDecodeTx(hash: string, chain: ChainId): void {
+    decoderNonceRef.current += 1;
+    setDecoderRequest({ hash, chain, nonce: decoderNonceRef.current });
+    setSecurityTab('decoder');
+    setView('security');
+  }
+
   /** Manual sync: spin the icon and re-run every live refresh. */
   function handleManualSync(): void {
     if (syncing) return;
@@ -951,9 +1108,13 @@ export default function App() {
     setScanRequest(null);
   }, []);
 
+  /**
+   * Returns true only when the revoke confirmed on-chain, so the
+   * sequential revoke-all flow can stop at the first rejection.
+   */
   async function handleRevokeRequest(
     approval: TokenApproval,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const gate = revokeGate({
       isConnected,
       connectedAddress: (wagmiAddress as Address | undefined) ?? null,
@@ -962,7 +1123,7 @@ export default function App() {
     });
     if (!gate.canRevoke) {
       showToast(gate.hint);
-      return;
+      return false;
     }
     const current = revokeStates[approval.id];
     if (
@@ -970,12 +1131,12 @@ export default function App() {
       current?.status === 'confirming' ||
       current?.status === 'revoked'
     ) {
-      return;
+      return current?.status === 'revoked';
     }
     const watch = findWatch(approval.token, approval.spender);
     if (!watch) {
       showToast(t('app.revoke.notInWatchlist'));
-      return;
+      return false;
     }
     const setRow = (state: RevokeRowState) =>
       setRevokeStates((prev) => ({ ...prev, [approval.id]: state }));
@@ -1012,6 +1173,7 @@ export default function App() {
       // (cache-bypassing, so it cannot serve the pre-revoke row).
       live.refreshApprovals();
       if (isAggregated) aggregated.refresh();
+      return true;
     } catch (error) {
       const msg =
         error instanceof Error && error.message === REVOKE_REVERTED
@@ -1019,6 +1181,31 @@ export default function App() {
           : revokeErrorMessage(error);
       setRow({ status: 'error', error: msg });
       showToast(msg);
+      return false;
+    }
+  }
+
+  /**
+   * Revoke All Unlimited: prompt each unlimited approval the
+   * connected wallet owns, one transaction at a time, each
+   * confirmed separately in the wallet. Stops at the first
+   * rejection or failure. Nothing is ever signed automatically.
+   */
+  async function handleRevokeAllUnlimited(): Promise<void> {
+    if (revokeAllProgress !== null) return;
+    const queue = revocableUnlimited;
+    if (queue.length === 0) return;
+    setRevokeAllProgress({ done: 0, total: queue.length });
+    try {
+      for (let i = 0; i < queue.length; i += 1) {
+        const ok = await handleRevokeRequest(queue[i]);
+        if (!ok) break;
+        setRevokeAllProgress({ done: i + 1, total: queue.length });
+      }
+    } finally {
+      setRevokeAllProgress(null);
+      live.refreshApprovals();
+      if (isAggregated) aggregated.refresh();
     }
   }
 
@@ -1312,8 +1499,20 @@ export default function App() {
                       })}
                     </label>
                   </div>
+                  <div className="mt-3">
+                    <ChainFilterPills
+                      chains={chainFilterChains}
+                      value={chainFilter}
+                      onChange={setChainFilter}
+                    />
+                  </div>
+                  {filteredHoldings.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-muted">
+                      {t('features.chainFilter.empty')}
+                    </p>
+                  ) : (
                   <ul className="divide-y divide-line">
-                    {displayedHoldings.map((r) => {
+                    {filteredHoldings.map((r) => {
                       const chain = chainInfo(r.chain);
                       const scanTarget = holdingScanTarget(r);
                       return (
@@ -1394,6 +1593,24 @@ export default function App() {
                                 </span>
                               </span>
                             </button>
+                          {!privateMode &&
+                            isIdleYieldAsset(r.symbol, r.value) &&
+                            (() => {
+                              const pool = bestYieldForSymbol(
+                                live.yields,
+                                r.symbol,
+                                r.chain,
+                              );
+                              return pool ? (
+                                <YieldBadge
+                                  symbol={r.symbol}
+                                  apy={pool.apy}
+                                  onClick={() =>
+                                    handleYieldSuggestion(r.symbol)
+                                  }
+                                />
+                              ) : null;
+                            })()}
                           {scanTarget && (
                             <ScanContractButton
                               className="hover-reveal"
@@ -1414,6 +1631,7 @@ export default function App() {
                         );
                       })}
                   </ul>
+                  )}
                 </section>
               )}
 
@@ -1633,6 +1851,11 @@ export default function App() {
                   onConnect={() => setWalletModalOpen(true)}
                   onInspectPublic={handleInspectPublic}
                   onScanContract={handleScanContractFromAnyView}
+                  chains={chainFilterChains}
+                  chainFilter={chainFilter}
+                  onChainFilter={setChainFilter}
+                  pools={live.yields}
+                  onYieldSuggestion={handleYieldSuggestion}
                 />
               ) : (
                 <YieldGrid
@@ -1640,6 +1863,8 @@ export default function App() {
                   live={live.yieldsLive}
                   onSelect={openPoolDrawer}
                   onSimulate={(p) => setSimPool(p)}
+                  tokenFilter={yieldTokenFilter}
+                  onClearTokenFilter={() => setYieldTokenFilter(null)}
                 />
               )}
 
@@ -1755,6 +1980,14 @@ export default function App() {
                     activeAddress={activeWallet}
                     revokeStates={revokeStates}
                     onRevokeRequest={(a) => void handleRevokeRequest(a)}
+                    valueAtRiskUsd={exposure?.unlimitedUsd ?? null}
+                    hygiene={hygiene}
+                    unlimitedCount={exposure?.unlimitedCount ?? 0}
+                    revocableUnlimitedCount={revocableUnlimited.length}
+                    revokeAllProgress={revokeAllProgress}
+                    onRevokeAllUnlimited={() =>
+                      void handleRevokeAllUnlimited()
+                    }
                   />
                 ) : (
                   <PublicWalletEmptyState
@@ -1764,7 +1997,12 @@ export default function App() {
                   />
                 ))}
 
-              {securityTab === 'decoder' && <CalldataDecoder />}
+              {securityTab === 'decoder' && (
+                <CalldataDecoder
+                  request={decoderRequest}
+                  activityTxs={walletActivity.data?.txs ?? null}
+                />
+              )}
             </div>
           )}
 
@@ -1785,6 +2023,10 @@ export default function App() {
                     prices={live.prices}
                     onExportReport={() => setExportReportOpen(true)}
                     onScanContract={handleScanContractFromAnyView}
+                    chains={chainFilterChains}
+                    chainFilter={chainFilter}
+                    onChainFilter={setChainFilter}
+                    onDecodeTx={handleDecodeTx}
                   />
               <section className="bento-card rounded-2xl border border-line bg-surface p-5 sm:p-7">
               <h2 className="mb-1 text-base font-semibold text-ink">

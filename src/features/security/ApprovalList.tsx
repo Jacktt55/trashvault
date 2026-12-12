@@ -5,6 +5,8 @@ import { formatDateTime, shortenAddress } from '../../lib/format';
 import { findWatch, type ContractRiskResult } from '../../lib/live';
 import { revokeGate, type RevokeRowState } from '../../lib/revoke';
 import { usePrivacy } from '../../lib/privacy';
+import { useSettings } from '../../lib/settings';
+import type { HygieneLevel } from '../../lib/upgrades';
 import type { Address, TokenApproval } from '../../types';
 import Badge from '../../components/ui/Badge';
 import {
@@ -53,6 +55,14 @@ interface ApprovalListProps {
   revokeStates?: Record<string, RevokeRowState>;
   /** One-click revoke: switch chain if needed, then approve(spender, 0). */
   onRevokeRequest: (approval: TokenApproval) => void;
+  /** USD exposed to unlimited approvals, deduped per token. */
+  valueAtRiskUsd?: number | null;
+  hygiene?: HygieneLevel | null;
+  unlimitedCount?: number;
+  /** Unlimited approvals the connected wallet itself can revoke. */
+  revocableUnlimitedCount?: number;
+  revokeAllProgress?: { done: number; total: number } | null;
+  onRevokeAllUnlimited?: () => void;
 }
 
 /**
@@ -74,8 +84,15 @@ export default function ApprovalList({
   activeAddress = null,
   revokeStates = {},
   onRevokeRequest,
+  valueAtRiskUsd = null,
+  hygiene = null,
+  unlimitedCount = 0,
+  revocableUnlimitedCount = 0,
+  revokeAllProgress = null,
+  onRevokeAllUnlimited,
 }: ApprovalListProps) {
   const { mask } = usePrivacy();
+  const { formatMoney } = useSettings();
   const { t } = useLanguage();
 
   return (
@@ -110,6 +127,95 @@ export default function ApprovalList({
       <p className="mb-4 text-sm text-muted">
         {t('features.security.approvals.description')}
       </p>
+
+      {approvals !== null && valueAtRiskUsd !== null && hygiene !== null && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-line bg-bg p-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              {t('features.security.approvals.valueAtRisk')}
+            </p>
+            <p className="font-mono text-xl font-bold tabular-nums text-ink">
+              {mask(formatMoney(valueAtRiskUsd))}
+            </p>
+            <p className="mt-0.5 max-w-xs text-xs leading-relaxed text-muted">
+              {t('features.security.approvals.valueAtRiskNote')}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              {t('features.security.approvals.hygiene')}
+            </p>
+            <p className="mt-1">
+              <Badge
+                variant={
+                  hygiene === 'clean'
+                    ? 'green'
+                    : hygiene === 'moderate'
+                      ? 'amber'
+                      : 'red'
+                }
+              >
+                {t(
+                  hygiene === 'clean'
+                    ? 'features.security.approvals.hygieneClean'
+                    : hygiene === 'moderate'
+                      ? 'features.security.approvals.hygieneModerate'
+                      : 'features.security.approvals.hygieneHighRisk',
+                )}
+              </Badge>
+            </p>
+            <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted">
+              {t('features.security.approvals.hygieneNote')}
+            </p>
+          </div>
+          <div className="ml-auto max-sm:ml-0">
+            {revocableUnlimitedCount > 0 && onRevokeAllUnlimited ? (
+              <button
+                onClick={onRevokeAllUnlimited}
+                disabled={revokeAllProgress !== null}
+                title={t('features.security.approvals.revokeAllHint')}
+                className="rounded-lg border border-loss/40 bg-loss/10 px-4 py-2.5 text-sm font-semibold text-loss transition-colors hover:bg-loss/20 disabled:cursor-wait disabled:opacity-70"
+              >
+                {revokeAllProgress !== null
+                  ? t('features.security.approvals.revokeAllProgress', {
+                      done: revokeAllProgress.done,
+                      total: revokeAllProgress.total,
+                    })
+                  : t('features.security.approvals.revokeAllUnlimited', {
+                      count: revocableUnlimitedCount,
+                    })}
+              </button>
+            ) : (
+              <Tooltip
+                text={
+                  unlimitedCount === 0
+                    ? t('features.security.approvals.revokeAllNone')
+                    : t('features.security.approvals.hintConnect')
+                }
+              >
+                <span className="inline-flex">
+                  <button
+                    disabled
+                    aria-label={
+                      unlimitedCount === 0
+                        ? t('features.security.approvals.revokeAllNone')
+                        : t('features.security.approvals.hintConnect')
+                    }
+                    className="cursor-not-allowed rounded-lg border border-line bg-surface-2 px-4 py-2.5 text-sm font-semibold text-muted opacity-70"
+                  >
+                    {t('features.security.approvals.revokeAllUnlimited', {
+                      count: unlimitedCount,
+                    })}
+                  </button>
+                </span>
+              </Tooltip>
+            )}
+            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted">
+              {t('features.security.approvals.revokeAllHint')}
+            </p>
+          </div>
+        </div>
+      )}
 
       {approvals === null ? (
         <div className="space-y-2.5">

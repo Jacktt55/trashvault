@@ -1,4 +1,4 @@
-import { Calculator, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Calculator, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { chainInfo } from '../../data';
 import { useLanguage } from '../../i18n/useLanguage';
 import {
@@ -9,6 +9,7 @@ import {
 import { useSettings } from '../../lib/settings';
 import { formatDecimalPct, formatProtocolName } from '../../lib/format';
 import type { YieldPool } from '../../types';
+import { poolMatchesSymbol } from '../../lib/upgrades';
 import Badge from '../../components/ui/Badge';
 import Tooltip from '../../components/ui/Tooltip';
 
@@ -122,6 +123,9 @@ interface YieldGridProps {
   onSelect: (pool: YieldPool) => void;
   /** Opens the yield + impermanent-loss simulator drawer. */
   onSimulate?: (pool: YieldPool) => void;
+  /** Pre-filter from an idle asset earn badge, e.g. "USDC". */
+  tokenFilter?: string | null;
+  onClearTokenFilter?: () => void;
 }
 
 /**
@@ -137,16 +141,19 @@ export default function YieldGrid({
   query = '',
   onSelect,
   onSimulate,
+  tokenFilter = null,
+  onClearTokenFilter,
 }: YieldGridProps) {
   const { formatMoneyCompact } = useSettings();
   const { t } = useLanguage();
   const q = query.trim().toLowerCase();
   const shown = pools.filter(
     (p) =>
-      q === '' ||
-      p.protocol.toLowerCase().includes(q) ||
-      formatProtocolName(p.protocol).toLowerCase().includes(q) ||
-      p.pair.toLowerCase().includes(q),
+      (tokenFilter === null || poolMatchesSymbol(p, tokenFilter)) &&
+      (q === '' ||
+        p.protocol.toLowerCase().includes(q) ||
+        formatProtocolName(p.protocol).toLowerCase().includes(q) ||
+        p.pair.toLowerCase().includes(q)),
   );
 
   return (
@@ -166,6 +173,24 @@ export default function YieldGrid({
           <Badge variant="blue">{t('features.yield.loadingBadge')}</Badge>
         )}
       </div>
+
+      {tokenFilter !== null && (
+        <div className="mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-ink">
+            {t('features.yield.tokenFilter', { symbol: tokenFilter })}
+            {onClearTokenFilter && (
+              <button
+                onClick={onClearTokenFilter}
+                aria-label={t('features.yield.clearTokenFilter')}
+                title={t('features.yield.clearTokenFilter')}
+                className="flex h-4 w-4 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </span>
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted">

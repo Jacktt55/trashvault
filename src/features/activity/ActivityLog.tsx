@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, ExternalLink } from 'lucide-react';
+import { Download, ExternalLink, FileSearch } from 'lucide-react';
 import { chainInfo } from '../../data';
 import type { ActivityResult } from '../../lib/blockscout';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -16,6 +16,10 @@ import {
   AddressLabelButton,
 } from '../../components/ui/AddressLabel';
 import SegmentedControl from '../../components/ui/SegmentedControl';
+import ChainFilterPills, {
+  type ChainFilter,
+} from '../../components/ui/ChainFilterPills';
+import type { ChainTotal } from '../../lib/upgrades';
 import SkeletonRow from '../../components/ui/SkeletonRow';
 
 const FILTERS = [
@@ -75,6 +79,12 @@ interface ActivityLogProps {
   onExportReport?: () => void;
   /** Cross-link: jump to Contract Scan for the interacted contract. */
   onScanContract: (address: string, chain: ChainId) => void;
+  /** Shared chain filter state from App. */
+  chains?: readonly ChainTotal[];
+  chainFilter?: ChainFilter;
+  onChainFilter?: (value: ChainFilter) => void;
+  /** Cross-link: open the Pre-Flight decoder on this tx hash. */
+  onDecodeTx?: (hash: string, chain: ChainId) => void;
 }
 
 /**
@@ -90,6 +100,10 @@ export default function ActivityLog({
   prices,
   onExportReport,
   onScanContract,
+  chains = [],
+  chainFilter = 'all',
+  onChainFilter,
+  onDecodeTx,
 }: ActivityLogProps) {
   const [filter, setFilter] = useState<FilterId>('all');
   const { lang, t } = useLanguage();
@@ -97,8 +111,11 @@ export default function ActivityLog({
   const { formatMoney } = useSettings();
 
   const txs = activity?.txs ?? [];
-  const shown =
-    filter === 'all' ? txs : txs.filter((tx) => tx.kind === filter);
+  const shown = txs.filter(
+    (tx) =>
+      (filter === 'all' || tx.kind === filter) &&
+      (chainFilter === 'all' || tx.chain === chainFilter),
+  );
 
   /**
    * lib/activityValue composes the value line with English fragments
@@ -192,6 +209,16 @@ export default function ActivityLog({
         />
       </div>
 
+      {onChainFilter && (
+        <div className="mb-2">
+          <ChainFilterPills
+            chains={chains}
+            value={chainFilter}
+            onChange={onChainFilter}
+          />
+        </div>
+      )}
+
       {loading && activity === null ? (
         <div className="space-y-2.5 py-2">
           <SkeletonRow />
@@ -202,7 +229,9 @@ export default function ActivityLog({
         <p className="py-8 text-center text-sm text-muted">
           {txs.length === 0
             ? t('features.activity.emptyNone')
-            : t('features.activity.emptyFilter')}
+            : chainFilter !== 'all'
+              ? t('features.chainFilter.empty')
+              : t('features.activity.emptyFilter')}
         </p>
       ) : (
         <ul className="divide-y divide-line">
@@ -285,7 +314,19 @@ export default function ActivityLog({
                   <span className="block text-xs text-muted">
                     {t(STATUS_LABEL_KEY[tx.status])}
                   </span>
-                  <span className="flex min-h-7 items-center">
+                  <span className="flex min-h-7 items-center gap-1.5">
+                    {onDecodeTx && (
+                      <button
+                        onClick={() => onDecodeTx(tx.hash, tx.chain)}
+                        title={t('features.activity.decodeTitle', {
+                          hash: shortenAddress(tx.hash),
+                        })}
+                        className="hover-reveal inline-flex items-center gap-1 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition-colors duration-150 hover:border-accent/50 hover:text-ink"
+                      >
+                        <FileSearch className="h-3.5 w-3.5 text-accent" />
+                        {t('features.activity.decode')}
+                      </button>
+                    )}
                     {scanTarget && (
                     <ScanContractButton
                       className="hover-reveal"

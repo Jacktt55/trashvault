@@ -115,6 +115,16 @@ export const en = {
   'features.yield.auditBadge': '{audit} • {risk} Risk',
   'features.yield.footnote':
     'Audit badge = audited protocol + APY-derived risk score, not a full audit report.',
+  'features.yield.earnBadge': 'Earn ~{apy} APY',
+  'features.yield.earnBadgeAria':
+    'See yield pools for idle {symbol}, best matching APY about {apy}',
+  'features.yield.tokenFilter': 'Pools for {symbol}',
+  'features.yield.clearTokenFilter': 'Clear token filter',
+  'features.chainFilter.all': 'All Chains',
+  'features.chainFilter.aria': 'Filter by chain',
+  'features.chainFilter.empty': 'Nothing on this chain for the current filter.',
+  'features.activity.decode': 'Decode',
+  'features.activity.decodeTitle': 'Decode transaction {hash}',
 
   // NFT grid + lookup
   'features.nft.noArtwork': 'No artwork in metadata',
@@ -183,6 +193,23 @@ export const en = {
     'Connect wallet to revoke: this approval belongs to {owner} ({ownerAddress}), not the connected wallet {connected}.',
   'features.security.approvals.hintSend':
     'Send approve(spender, 0) from the connected wallet',
+  'features.security.approvals.valueAtRisk': 'Total Value at Risk',
+  'features.security.approvals.valueAtRiskNote':
+    'Balance exposed to unlimited approvals, counted once per token even with several spenders.',
+  'features.security.approvals.hygiene': 'Wallet Hygiene',
+  'features.security.approvals.hygieneClean': 'Clean',
+  'features.security.approvals.hygieneModerate': 'Moderate',
+  'features.security.approvals.hygieneHighRisk': 'High Risk',
+  'features.security.approvals.hygieneNote':
+    'High Risk at 3 or more unlimited approvals, $10,000 or more exposed, or a high risk approval. Moderate with any unlimited approval or $100 or more exposed.',
+  'features.security.approvals.revokeAllUnlimited':
+    'Revoke All Unlimited ({count})',
+  'features.security.approvals.revokeAllProgress':
+    'Revoking {done} of {total}...',
+  'features.security.approvals.revokeAllNone':
+    'No unlimited approvals to revoke',
+  'features.security.approvals.revokeAllHint':
+    'Prompts one revoke transaction at a time in your wallet. Nothing is signed automatically.',
 
   // Contract risk scanner
   'features.security.scanner.title': 'Contract Risk Checker',
@@ -343,6 +370,16 @@ export const id: Record<keyof typeof en, string> = {
   'features.yield.auditBadge': '{audit} • Risiko {risk}',
   'features.yield.footnote':
     'Badge audit = protokol teraudit + skor risiko dari APY, bukan laporan audit lengkap.',
+  'features.yield.earnBadge': 'Hasilkan ~{apy} APY',
+  'features.yield.earnBadgeAria':
+    'Lihat pool yield untuk {symbol} yang menganggur, APY cocok terbaik sekitar {apy}',
+  'features.yield.tokenFilter': 'Pool untuk {symbol}',
+  'features.yield.clearTokenFilter': 'Hapus filter token',
+  'features.chainFilter.all': 'Semua Chain',
+  'features.chainFilter.aria': 'Filter berdasarkan chain',
+  'features.chainFilter.empty': 'Tidak ada apa-apa di chain ini untuk filter saat ini.',
+  'features.activity.decode': 'Decode',
+  'features.activity.decodeTitle': 'Decode transaksi {hash}',
 
   // NFT grid + lookup
   'features.nft.noArtwork': 'Tidak ada gambar di metadata',
@@ -413,6 +450,23 @@ export const id: Record<keyof typeof en, string> = {
     'Hubungkan wallet untuk revoke: persetujuan ini milik {owner} ({ownerAddress}), bukan wallet yang terhubung {connected}.',
   'features.security.approvals.hintSend':
     'Kirim approve(spender, 0) dari wallet yang terhubung',
+  'features.security.approvals.valueAtRisk': 'Total Nilai Berisiko',
+  'features.security.approvals.valueAtRiskNote':
+    'Saldo yang terekspos persetujuan unlimited, dihitung sekali per token meski spender-nya beberapa.',
+  'features.security.approvals.hygiene': 'Kebersihan Wallet',
+  'features.security.approvals.hygieneClean': 'Bersih',
+  'features.security.approvals.hygieneModerate': 'Sedang',
+  'features.security.approvals.hygieneHighRisk': 'Risiko Tinggi',
+  'features.security.approvals.hygieneNote':
+    'Risiko Tinggi pada 3 persetujuan unlimited atau lebih, eksposur $10.000 atau lebih, atau persetujuan berisiko tinggi. Sedang bila ada persetujuan unlimited atau eksposur $100 atau lebih.',
+  'features.security.approvals.revokeAllUnlimited':
+    'Revoke Semua Unlimited ({count})',
+  'features.security.approvals.revokeAllProgress':
+    'Me-revoke {done} dari {total}...',
+  'features.security.approvals.revokeAllNone':
+    'Tidak ada persetujuan unlimited untuk di-revoke',
+  'features.security.approvals.revokeAllHint':
+    'Meminta satu transaksi revoke dalam satu waktu di wallet kamu. Tidak ada yang ditandatangani otomatis.',
 
   // Contract risk scanner
   'features.security.scanner.title': 'Pemeriksa Risiko Kontrak',

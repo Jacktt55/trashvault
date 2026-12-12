@@ -6,7 +6,16 @@ import { isBlueChipSymbol } from '../../lib/tokenIcon';
 import TokenAvatar from '../../components/ui/TokenAvatar';
 import type { ContractRiskResult } from '../../lib/live';
 import { usePrivacy } from '../../lib/privacy';
-import type { Address, ChainId } from '../../types';
+import type { Address, ChainId, YieldPool } from '../../types';
+import ChainFilterPills, {
+  type ChainFilter,
+} from '../../components/ui/ChainFilterPills';
+import YieldBadge from '../../components/ui/YieldBadge';
+import {
+  bestYieldForSymbol,
+  isIdleYieldAsset,
+  type ChainTotal,
+} from '../../lib/upgrades';
 import { holdingScanTarget } from '../../lib/scanContract';
 import Badge from '../../components/ui/Badge';
 import ScanContractButton from '../../components/ui/ScanContractButton';
@@ -59,6 +68,14 @@ interface PortfolioTableProps {
   onInspectPublic: () => void;
   /** Cross-link: jump to Contract Scan for this token contract. */
   onScanContract: (address: string, chain: ChainId) => void;
+  /** Shared chain filter state from App. */
+  chains?: readonly ChainTotal[];
+  chainFilter?: ChainFilter;
+  onChainFilter?: (value: ChainFilter) => void;
+  /** Live DefiLlama pools for idle asset earn badges. */
+  pools?: readonly YieldPool[];
+  /** Jump to DeFi Yield & Risk filtered for this token. */
+  onYieldSuggestion?: (symbol: string) => void;
 }
 
 /**
@@ -76,6 +93,11 @@ export default function PortfolioTable({
   onConnect,
   onInspectPublic,
   onScanContract,
+  chains = [],
+  chainFilter = 'all',
+  onChainFilter,
+  pools = [],
+  onYieldSuggestion,
 }: PortfolioTableProps) {
   /**
    * Dust filter, the SAME threshold state as the Overview "Hide
@@ -84,7 +106,7 @@ export default function PortfolioTable({
    */
   const { settings, setDustThreshold, formatMoney, formatMoneyCompact } =
     useSettings();
-  const { mask } = usePrivacy();
+  const { mask, privateMode } = usePrivacy();
   const { t } = useLanguage();
 
   if (!wallet) {
@@ -118,6 +140,7 @@ export default function PortfolioTable({
     value: r.priceUsd !== undefined ? r.balance * r.priceUsd : undefined,
   }));
   const shown = valued
+    .filter((r) => chainFilter === 'all' || r.chain === chainFilter)
     .filter((r) => {
       if (
         q !== '' &&
@@ -190,6 +213,16 @@ export default function PortfolioTable({
           </label>
         </div>
       </div>
+
+      {onChainFilter && (
+        <div className="mb-3">
+          <ChainFilterPills
+            chains={chains}
+            value={chainFilter}
+            onChange={onChainFilter}
+          />
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
@@ -290,6 +323,25 @@ export default function PortfolioTable({
                               }
                             />
                           )}
+                          {!privateMode &&
+                            onYieldSuggestion &&
+                            isIdleYieldAsset(r.symbol, r.value) &&
+                            (() => {
+                              const pool = bestYieldForSymbol(
+                                pools,
+                                r.symbol,
+                                r.chain,
+                              );
+                              return pool ? (
+                                <YieldBadge
+                                  symbol={r.symbol}
+                                  apy={pool.apy}
+                                  onClick={() =>
+                                    onYieldSuggestion(r.symbol)
+                                  }
+                                />
+                              ) : null;
+                            })()}
                         </span>
                         <span className="block text-xs text-muted">
                           {r.name}
@@ -376,7 +428,9 @@ export default function PortfolioTable({
                 <td colSpan={6} className="py-8 text-center text-muted">
                   {q !== ''
                     ? t('features.portfolio.noMatch', { query })
-                    : t('features.portfolio.noneShown')}
+                    : chainFilter !== 'all'
+                      ? t('features.chainFilter.empty')
+                      : t('features.portfolio.noneShown')}
                 </td>
               </tr>
             )}
