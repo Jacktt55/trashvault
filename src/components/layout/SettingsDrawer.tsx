@@ -13,6 +13,7 @@ import DetailDrawer from './DetailDrawer';
 import SegmentedControl from '../ui/SegmentedControl';
 import {
   CURRENCIES,
+  formatDecimal,
   shortenAddress,
   type BaseCurrency,
 } from '../../lib/format';
@@ -437,22 +438,29 @@ export default function SettingsDrawer({
                 ariaLabel={t('layout.settings.baseCurrencyAria')}
               />
             </div>
-            <p className="mt-1.5 text-xs text-muted">
-              {t('layout.settings.ratesPrefix')}{' '}
+            <p className="mt-1.5 flex flex-wrap gap-x-1.5 text-xs leading-relaxed text-muted">
+              <span>{t('layout.settings.ratesPrefix')}</span>
               {fxSource === 'live' ? (
                 <>
-                  {t('layout.settings.ratesLive')}
-                  {fxUpdatedAt !== null &&
-                    ` ${t('layout.settings.ratesUpdated', {
-                      time: new Date(fxUpdatedAt).toLocaleTimeString(
-                        'en-GB',
-                        { hour: '2-digit', minute: '2-digit' },
-                      ),
-                    })}`}
-                  {` · €1 = $${(1 / fxRates.EUR).toFixed(2)} · Rp1 = $${(1 / fxRates.IDR).toFixed(6)}`}
+                  <span className="whitespace-nowrap">
+                    {t('layout.settings.ratesLive')}
+                    {fxUpdatedAt !== null &&
+                      ` ${t('layout.settings.ratesUpdated', {
+                        time: new Date(fxUpdatedAt).toLocaleTimeString(
+                          'en-GB',
+                          { hour: '2-digit', minute: '2-digit' },
+                        ),
+                      })}`}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {`€1 = $${formatDecimal(1 / fxRates.EUR, 2)}`}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {`Rp1 = $${formatDecimal(1 / fxRates.IDR, 6)}`}
+                  </span>
                 </>
               ) : (
-                t('layout.settings.ratesFallback')
+                <span>{t('layout.settings.ratesFallback')}</span>
               )}
             </p>
           </div>
@@ -474,7 +482,6 @@ export default function SettingsDrawer({
                   )
                 }
                 ariaLabel={t('layout.settings.dustAria')}
-                layout="grid2"
               />
             </div>
             <p className="mt-1.5 text-xs text-muted">

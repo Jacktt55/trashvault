@@ -75,6 +75,7 @@ import {
 import { CHAINS, bestVerifiedApy, chainInfo } from './data';
 import { tokenColor } from './lib/tokenColors';
 import {
+  formatDecimalPct,
   formatPct,
   formatProtocolName,
   formatUnits,
@@ -156,7 +157,7 @@ function KpiCard({
   action,
 }: KpiCardProps) {
   return (
-    <div className="bento-card h-full rounded-2xl border border-line bg-surface p-6 transition-colors duration-150 sm:p-7">
+    <div className="bento-card flex h-full flex-col rounded-2xl border border-line bg-surface p-5 transition-colors duration-150 sm:p-6">
       <p className="flex items-center gap-2 text-xs font-medium text-muted">
         <Icon className="h-4 w-4 text-muted" />
         {label}
@@ -181,7 +182,7 @@ function KpiCard({
           {/* Subtitles wrap instead of truncating, the APY card's
               "Top pool · …" line must never ellipsis mid-value. */}
           <p className="mt-1 text-xs leading-relaxed text-muted">{sub}</p>
-          {action && <div className="mt-3">{action}</div>}
+          {action && <div className="mt-auto pt-3">{action}</div>}
         </>
       )}
     </div>
@@ -709,8 +710,11 @@ export default function App() {
     () =>
       topHoldings.filter(
         (r) =>
-          settings.dustThreshold === 0 ||
-          (r.value ?? 0) >= settings.dustThreshold,
+          // Zero-balance rows never render or count as assets;
+          // they only clutter the list at $0.00.
+          r.balance > 0 &&
+          (settings.dustThreshold === 0 ||
+            (r.value ?? 0) >= settings.dustThreshold),
       ),
     [topHoldings, settings.dustThreshold],
   );
@@ -1262,7 +1266,7 @@ export default function App() {
                           />
                           {a.label}{' '}
                           <span className="font-mono tabular-nums text-ink-2">
-                            {a.pct.toFixed(1)}%
+                            {formatDecimalPct(a.pct)}
                           </span>
                         </span>
                       ))}
@@ -1271,7 +1275,7 @@ export default function App() {
                 )}
               </section>
 
-              {activeWallet !== null && topHoldings.length > 0 && (
+              {activeWallet !== null && displayedHoldings.length > 0 && (
                 <section
                   className="bento-card anim-view rounded-xl border border-line bg-surface p-6"
                   style={{ animationDelay: '40ms' }}
@@ -1380,7 +1384,7 @@ export default function App() {
                             </button>
                           {scanTarget && (
                             <ScanContractButton
-                              className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100"
+                              className="hover-reveal"
                               title={t('app.holdings.scanContract', {
                                 symbol: r.symbol,
                                 chain: chain.name,
@@ -1426,7 +1430,7 @@ export default function App() {
                 />
                 <KpiCard
                   label={t('app.kpi.topMarketApy')}
-                  value={bestPool ? `${bestPool.apy.toFixed(1)}%` : '-'}
+                  value={bestPool ? formatDecimalPct(bestPool.apy) : '-'}
                   sub={
                     bestPool
                       ? t('app.kpi.topPool', {
@@ -1499,6 +1503,7 @@ export default function App() {
                   fees={live.gas}
                   live={live.gasLive}
                   cached={live.gasCached}
+                  pending={live.gasPending}
                 />
                 <section className="bento-card h-full rounded-2xl border border-line bg-surface p-5 sm:p-7">
                   <div className="mb-4 flex items-center justify-between">
@@ -1906,7 +1911,7 @@ export default function App() {
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">APY</dt>
                 <dd className="font-mono font-bold tabular-nums text-profit">
-                  {drawer.pool.apy.toFixed(1)}%
+                  {formatDecimalPct(drawer.pool.apy)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">

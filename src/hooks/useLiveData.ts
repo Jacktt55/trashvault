@@ -33,6 +33,8 @@ export interface LiveData {
   /** Gas rows from live RPC reads; empty until the first read lands. */
   gas: GasFee[];
   gasLive: boolean;
+  /** True while a gas read is in flight (rows arrive per chain). */
+  gasPending: boolean;
   yields: YieldPool[];
   yieldsLive: boolean;
   /** Live approvals; null until the first fetch (then [] means truly none). */
@@ -106,6 +108,7 @@ export function useLiveData(
   );
   const [gas, setGas] = useState<GasFee[]>([]);
   const [gasLive, setGasLive] = useState(false);
+  const [gasPending, setGasPending] = useState(true);
   const [yields, setYields] = useState<YieldPool[]>([]);
   const [yieldsLive, setYieldsLive] = useState(false);
   const [approvals, setApprovals] = useState<TokenApproval[] | null>(null);
@@ -191,8 +194,20 @@ export function useLiveData(
     async function refreshGas(): Promise<void> {
       const p = pricesRef.current?.prices;
       if (!p) return; // need native prices before gas USD math
+      setGasPending(true);
       try {
-        const live = await fetchLiveGas(p);
+        // Rows merge in per chain as each RPC answers, so the
+        // Gas Tracker fills progressively on first load.
+        const live = await fetchLiveGas(p, (row) => {
+          if (cancelled) return;
+          setGas((prev) => {
+            const byChain = new Map(prev.map((f) => [f.chain, f]));
+            byChain.set(row.chain, row);
+            return [...byChain.values()];
+          });
+          setGasLive(true);
+          setGasCached(false);
+        });
         if (cancelled || live.length === 0) return;
         setGas((prev) => {
           const byChain = new Map(prev.map((f) => [f.chain, f]));
@@ -222,6 +237,8 @@ export function useLiveData(
           setLastUpdated(new Date());
         }
         // otherwise keep previous gas rows (possibly still empty)
+      } finally {
+        if (!cancelled) setGasPending(false);
       }
     }
 
@@ -360,6 +377,7 @@ export function useLiveData(
     changes,
     gas,
     gasLive,
+    gasPending,
     yields,
     yieldsLive,
     approvals,

@@ -180,42 +180,30 @@ const GAS_NATIVE_SYMBOL: Record<ChainId, string> = {
 
 /**
  * Live gas per chain via viem getGasPrice() over the public RPCs.
- * Chains that fail keep their seed row (the caller merges live
- * over seed per chain).
+ * Chains are read in parallel and each row is reported through
+ * onRow the moment it lands, so the Gas Tracker fills in
+ * progressively instead of sitting empty until the slowest RPC
+ * answers. Chains that fail simply never report a row (the
+ * caller merges live over previous per chain).
  */
 export async function fetchLiveGas(
   prices: Record<string, number>,
+  onRow?: (row: GasFee) => void,
 ): Promise<GasFee[]> {
   const now = new Date().toISOString();
   const out: GasFee[] = [];
+  const emit = (row: GasFee): void => {
+    out.push(row);
+    onRow?.(row);
+  };
 
-  for (const chain of EVM_GAS_CHAINS) {
-    try {
-      const gasPrice = await getGasPriceWei(chain);
-      const nativePrice = prices[GAS_NATIVE_SYMBOL[chain]] ?? 0;
-      const gwei = Number(gasPrice) / 1e9;
-      const transferUsd =
-        (Number(gasPrice * 21000n) * nativePrice) / 1e18;
-      const swapUsd = (Number(gasPrice * 150000n) * nativePrice) / 1e18;
-      out.push({
-        chain,
-        gasPriceGwei: Math.round(gwei * 1000) / 1000,
-        transferUsd,
-        swapUsd,
-        updatedAt: now,
-        status: 'live',
-      });
-    } catch {
-      // keep seed row for this chain
-    }
-  }
-
-  // Solana: 5.000 lamports per signature.
+  // Solana: 5,000 lamports per signature. Solana has no gwei,
+  // gasPriceGwei stays 0 and the UI shows the SOL fee instead.
   const solPrice = prices.SOL;
   if (typeof solPrice === 'number') {
-    out.push({
+    emit({
       chain: 'solana',
-      gasPriceGwei: 0.00025,
+      gasPriceGwei: 0,
       transferUsd: 0.000005 * solPrice,
       swapUsd: 0.00001 * solPrice,
       updatedAt: now,
@@ -224,7 +212,7 @@ export async function fetchLiveGas(
   }
 
   // Bitcoin: no gasPrice RPC in scope, keep a flat estimate.
-  out.push({
+  emit({
     chain: 'bitcoin',
     gasPriceGwei: 0,
     transferUsd: 0.42,
@@ -232,6 +220,29 @@ export async function fetchLiveGas(
     updatedAt: now,
     status: 'estimate',
   });
+
+  await Promise.all(
+    EVM_GAS_CHAINS.map(async (chain) => {
+      try {
+        const gasPrice = await getGasPriceWei(chain);
+        const nativePrice = prices[GAS_NATIVE_SYMBOL[chain]] ?? 0;
+        const gwei = Number(gasPrice) / 1e9;
+        const transferUsd =
+          (Number(gasPrice * 21000n) * nativePrice) / 1e18;
+        const swapUsd = (Number(gasPrice * 150000n) * nativePrice) / 1e18;
+        emit({
+          chain,
+          gasPriceGwei: Math.round(gwei * 1000) / 1000,
+          transferUsd,
+          swapUsd,
+          updatedAt: now,
+          status: 'live',
+        });
+      } catch {
+        // keep previous row for this chain
+      }
+    }),
+  );
 
   return out;
 }

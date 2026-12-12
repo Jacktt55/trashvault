@@ -214,7 +214,7 @@ export default function ActivityLog({
             return (
               <li
                 key={`${tx.chain}:${tx.hash}`}
-                className="group flex items-center gap-3 rounded-xl px-2 py-4 transition-colors duration-150 first:pt-2 last:pb-2 hover:bg-ink/[0.03]"
+                className="group flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 first:pt-2 last:pb-2 hover:bg-ink/[0.03]"
               >
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[tx.status]}`}
@@ -259,7 +259,7 @@ export default function ActivityLog({
                             )}
                           </span>
                           <AddressLabelBadge address={counterparty} />
-                          <AddressLabelButton address={counterparty} className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100" />
+                          <AddressLabelButton address={counterparty} className="hover-reveal" />
                         </>
                       ) : (
                         <span>{t('features.activity.contractCreation')}</span>
@@ -285,9 +285,10 @@ export default function ActivityLog({
                   <span className="block text-xs text-muted">
                     {t(STATUS_LABEL_KEY[tx.status])}
                   </span>
-                  {scanTarget && (
+                  <span className="flex min-h-7 items-center">
+                    {scanTarget && (
                     <ScanContractButton
-                      className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100"
+                      className="hover-reveal"
                       title={t('features.activity.scanContractTitle', {
                         address: shortenAddress(scanTarget.address),
                         chain: chain.name,
@@ -296,7 +297,8 @@ export default function ActivityLog({
                         onScanContract(scanTarget.address, scanTarget.chain)
                       }
                     />
-                  )}
+                    )}
+                  </span>
                 </span>
               </li>
             );

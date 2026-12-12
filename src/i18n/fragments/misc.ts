@@ -185,14 +185,14 @@ export const id: Record<keyof typeof en, string> = {
   // ---- Calldata decoder ----
   'misc.calldata.title': 'Decoder Tx / Calldata Pra-Tanda Tangan',
   'misc.calldata.description':
-    'Tempel alamat target + calldata mentah sebelum menandatangani. Aplikasi men-decode fungsinya, menandai parameter berbahaya (approval tak terbatas, setApprovalForAll), dan memeriksa reputasi target dan spender lewat Sourcify + GoPlus. Semua decoding lokal; tidak ada yang ditandatangani dari sini.',
+    'Tempel alamat target + calldata mentah sebelum menandatangani. Aplikasi men-decode fungsinya, menandai parameter berbahaya (persetujuan tak terbatas, setApprovalForAll), dan memeriksa reputasi target dan spender lewat Sourcify + GoPlus. Semua decoding lokal; tidak ada yang ditandatangani dari sini.',
   'misc.calldata.chain': 'Chain',
   'misc.calldata.targetPlaceholder': 'Kontrak target (to): 0x…',
   'misc.calldata.targetAria': 'Alamat kontrak target',
   'misc.calldata.valuePlaceholder': 'Nilai (ETH): 0',
-  'misc.calldata.valueAria': 'Nilai native dalam ETH',
+  'misc.calldata.valueAria': 'Nilai token asli dalam ETH',
   'misc.calldata.dataPlaceholder':
-    'Calldata mentah (data): 0x…; kosongkan untuk transfer native biasa',
+    'Calldata mentah (data): 0x…; kosongkan untuk transfer token asli biasa',
   'misc.calldata.dataAria': 'Calldata mentah',
   'misc.calldata.checking': 'Memeriksa…',
   'misc.calldata.decodeCheck': 'Decode & Periksa',
@@ -203,7 +203,7 @@ export const id: Record<keyof typeof en, string> = {
   'misc.calldata.errorInvalidCalldata':
     'Calldata bukan hex yang valid (harus 0x + jumlah karakter hex genap).',
   'misc.calldata.errorInvalidValue':
-    'Nilai native tidak valid, pakai angka desimal, mis. 0.01.',
+    'Nilai token asli tidak valid, pakai angka desimal, mis. 0.01.',
   'misc.calldata.unknownFunction': 'Fungsi tidak diketahui',
   'misc.calldata.localDictionary': 'Kamus lokal',
   'misc.calldata.fourByteDirectory': 'direktori 4byte',
@@ -211,7 +211,7 @@ export const id: Record<keyof typeof en, string> = {
   'misc.calldata.candidatesSuffix': '(tidak ada yang cocok dengan calldata ini).',
   'misc.calldata.innerCalls': 'Call di dalam multicall',
   'misc.calldata.unknownLower': 'tidak diketahui',
-  'misc.calldata.approvalBadge': 'Approval',
+  'misc.calldata.approvalBadge': 'Persetujuan',
   'misc.calldata.unlimitedBadge': 'Tak terbatas',
   'misc.calldata.targetContract': 'Kontrak target',
   'misc.calldata.spender': 'Spender',

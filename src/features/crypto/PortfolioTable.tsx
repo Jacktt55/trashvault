@@ -126,6 +126,9 @@ export default function PortfolioTable({
       ) {
         return false;
       }
+      // Zero-balance rows hide by default; an explicit search
+      // still finds them.
+      if (q === '' && r.balance === 0) return false;
       if (
         settings.dustThreshold > 0 &&
         (r.value ?? 0) < settings.dustThreshold
@@ -158,7 +161,7 @@ export default function PortfolioTable({
           </h2>
           <p className="text-sm text-muted">
             {t('features.portfolio.assetsShown', {
-              count: rows.length,
+              count: rows.filter((r) => r.balance > 0).length,
               shown: shown.length,
             })}
           </p>
@@ -274,7 +277,7 @@ export default function PortfolioTable({
                           )}
                           {scanTarget && (
                             <ScanContractButton
-                              className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100"
+                              className="hover-reveal"
                               title={t('features.portfolio.scanTitle', {
                                 symbol: r.symbol,
                                 chain: chain.name,

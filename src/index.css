@@ -65,8 +65,8 @@
   --color-surface-2: #f1f5f9;
   --color-surface-solid: #ffffff;
   --color-track: #f1f5f9;
-  --color-line: rgba(15, 23, 42, 0.1);
-  --color-line-strong: rgba(15, 23, 42, 0.2);
+  --color-line: rgba(15, 23, 42, 0.14);
+  --color-line-strong: rgba(15, 23, 42, 0.3);
   --color-ink: #0f172a;
   --color-ink-2: #334155;
   --color-muted: #475569;
@@ -74,9 +74,9 @@
   --color-on-accent: #ffffff;
   --color-accent: #0e7490;
   --color-accent-2: #0e7490;
-  --color-profit: #059669;
-  --color-loss: #dc2626;
-  --color-amber: #d97706;
+  --color-profit: #047857;
+  --color-loss: #b91c1c;
+  --color-amber: #b45309;
 }
 
 html {
@@ -284,4 +284,30 @@ h3 {
 :focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-accent) 65%, transparent);
   outline-offset: 2px;
+}
+
+/*
+ * Row actions (Scan / Label / Simulate): hover-reveal only on
+ * fine pointers that can actually hover. Touch and coarse
+ * pointers always see them at reduced opacity, and keyboard
+ * focus reveals them fully. Space is always reserved by the
+ * layout, so revealing never shifts neighbouring content.
+ */
+.hover-reveal {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.group:hover .hover-reveal,
+.hover-reveal:focus-visible {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .hover-reveal {
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-reveal {
+    transition: none;
+  }
 }

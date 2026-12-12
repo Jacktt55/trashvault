@@ -5,7 +5,7 @@ import { useLanguage } from '../../i18n/useLanguage';
 import type { TranslationKey } from '../../i18n/translations';
 import { scanContractRisk } from '../../lib/live';
 import type { ContractRiskResult } from '../../lib/live';
-import { shortenAddress } from '../../lib/format';
+import { isAddress, shortenAddress } from '../../lib/format';
 import { SCANNABLE_CHAINS, type ScanRequest } from '../../lib/scanContract';
 import type { ChainId } from '../../types';
 import Badge from '../../components/ui/Badge';
@@ -208,8 +208,10 @@ export default function ContractScanner({
         />
         <button
           onClick={() => void scan()}
-          disabled={scanning}
-          className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+          disabled={scanning || !isAddress(input.trim())}
+          className={`rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:brightness-110 disabled:bg-surface-2 disabled:text-muted disabled:ring-1 disabled:ring-inset disabled:ring-line-strong ${
+            scanning ? 'disabled:cursor-wait' : 'disabled:cursor-not-allowed'
+          }`}
         >
           {scanning
             ? t('features.security.scanner.scanning')

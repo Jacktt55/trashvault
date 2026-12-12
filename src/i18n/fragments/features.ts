@@ -255,9 +255,9 @@ export const id: Record<keyof typeof en, string> = {
   'features.activity.title': 'Log Aktivitas',
   'features.activity.exportReport': 'Ekspor Laporan',
   'features.activity.loadingMoreChains': ' · memuat chain lain…',
-  'features.activity.sourceBlockscout': 'Live · Blockscout',
-  'features.activity.sourceAlchemy': 'Live · Alchemy',
-  'features.activity.sourceBoth': 'Live · Blockscout + Alchemy',
+  'features.activity.sourceBlockscout': 'Langsung · Blockscout',
+  'features.activity.sourceAlchemy': 'Langsung · Alchemy',
+  'features.activity.sourceBoth': 'Langsung · Blockscout + Alchemy',
   'features.activity.filterAria': 'Filter aktivitas',
   'features.activity.kind.transfer': 'Transfer',
   'features.activity.kind.swap': 'Swap',
@@ -299,9 +299,9 @@ export const id: Record<keyof typeof en, string> = {
   'features.gas.title': 'Pelacak Gas',
   'features.gas.tooltip':
     'Biaya gas = biaya menjalankan transaksi di blockchain. Semakin sibuk jaringan, semakin tinggi biayanya. Biaya masuk ke validator, bukan ke TrashGod Vault.',
-  'features.gas.cachedBadge': 'Cache RPC · Fallback Live',
-  'features.gas.liveManual': 'Live · Manual',
-  'features.gas.liveRpc': 'Live · RPC {seconds} dtk',
+  'features.gas.cachedBadge': 'Cache RPC · Cadangan Langsung',
+  'features.gas.liveManual': 'Langsung · Manual',
+  'features.gas.liveRpc': 'Langsung · RPC {seconds} dtk',
   'features.gas.loadingBadge': 'Memuat gas live…',
   'features.gas.cheapest': 'Termurah',
   'features.gas.feeMarket': 'pasar fee',
@@ -316,7 +316,7 @@ export const id: Record<keyof typeof en, string> = {
   'features.portfolio.waitingPrices': 'Menunggu harga live',
   'features.portfolio.assetsShown': '{count} aset · {shown} ditampilkan',
   'features.portfolio.totalValue': 'Total Nilai',
-  'features.portfolio.hideDust': 'Sembunyikan dust (<{amount})',
+  'features.portfolio.hideDust': 'Sembunyikan saldo kecil (<{amount})',
   'features.portfolio.col.asset': 'Aset',
   'features.portfolio.col.price': 'Harga',
   'features.portfolio.col.balance': 'Saldo',
@@ -331,7 +331,7 @@ export const id: Record<keyof typeof en, string> = {
   'features.yield.title': 'Yield DeFi',
   'features.yield.tooltip':
     'TVL (Total Value Locked) = total dana yang didepositkan semua orang di pool ini. TVL yang lebih besar biasanya berarti pool lebih ramai dan likuid.',
-  'features.yield.liveBadge': 'Live · DefiLlama',
+  'features.yield.liveBadge': 'Langsung · DefiLlama',
   'features.yield.loadingBadge': 'Memuat pool live…',
   'features.yield.loadingPools': 'Memuat pool live dari DefiLlama…',
   'features.yield.noPoolMatch': 'Tidak ada pool yang cocok dengan “{query}”.',
@@ -378,15 +378,15 @@ export const id: Record<keyof typeof en, string> = {
     'Metadata dibaca on-chain via tokenURI, bukan data demo.',
   'features.nft.lookup.traits': 'Atribut',
 
-  // Approval checker
-  'features.security.approvals.title': 'Pemeriksa Approval',
-  'features.security.approvals.liveBadge': 'Live · on-chain',
-  'features.security.approvals.waitingData': 'Menunggu data live',
+  // Persetujuan checker
+  'features.security.approvals.title': 'Pemeriksa Persetujuan',
+  'features.security.approvals.liveBadge': 'Langsung · on-chain',
+  'features.security.approvals.waitingData': 'Menunggu data terkini',
   'features.security.approvals.activeCount': '{count} aktif',
   'features.security.approvals.description':
-    'Approval token ke spender, dibaca langsung dari chain (token watchlist × spender). Revoke yang sudah tidak dipakai untuk mengurangi permukaan serangan wallet kamu.',
+    'Persetujuan token ke spender, dibaca langsung dari chain (token watchlist × spender). Revoke yang sudah tidak dipakai untuk mengurangi permukaan serangan wallet kamu.',
   'features.security.approvals.emptyClean':
-    'Tidak ada approval ditemukan di antara pasangan token dan spender yang diperiksa.',
+    'Tidak ada persetujuan ditemukan di antara pasangan token dan spender yang diperiksa.',
   'features.security.approvals.emptyCleanNote':
     'Dibaca on-chain dari token watchlist × spender.',
   'features.security.approvals.emptyNotRead':
@@ -410,7 +410,7 @@ export const id: Record<keyof typeof en, string> = {
   'features.security.approvals.hintConnect':
     'Hubungkan wallet untuk revoke: mode read-only tidak bisa mengirim transaksi.',
   'features.security.approvals.hintOwnerMismatch':
-    'Hubungkan wallet untuk revoke: approval ini milik {owner} ({ownerAddress}), bukan wallet yang terhubung {connected}.',
+    'Hubungkan wallet untuk revoke: persetujuan ini milik {owner} ({ownerAddress}), bukan wallet yang terhubung {connected}.',
   'features.security.approvals.hintSend':
     'Kirim approve(spender, 0) dari wallet yang terhubung',
 

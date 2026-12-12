@@ -3,19 +3,19 @@ export const en = {
   // Navigation / views (router label + description keys)
   'layout.nav.overview': 'Overview',
   'layout.nav.overviewDesc':
-    'Live market prices, cheapest gas, and top yields. Public live data.',
+    'Net worth, holdings, live prices and gas across chains.',
   'layout.nav.crypto': 'Crypto & DeFi',
   'layout.nav.cryptoDesc':
-    "Your wallet's native balances, gas tracker, and yield comparison.",
+    "Token portfolio, gas tracker, and DeFi yield comparison.",
   'layout.nav.nft': 'NFT Hub',
   'layout.nav.nftDesc':
-    'Check any NFT via contract + token ID, and preview mint / event passes.',
+    'Your NFTs across chains, with suspected spam hidden by default.',
   'layout.nav.security': 'Security Scanner',
   'layout.nav.securityDesc':
     "Scan contract risk and check your wallet's approvals.",
   'layout.nav.activity': 'Activity',
   'layout.nav.activityDesc':
-    "Explorer links to view the active wallet address's history.",
+    "On-chain transaction history with amounts, filters and explorer links.",
   'layout.nav.mainNavigation': 'Main navigation',
   'layout.nav.footerNavigation': 'Footer navigation',
 
@@ -334,19 +334,19 @@ export const en = {
 export const id: Record<keyof typeof en, string> = {
   'layout.nav.overview': 'Ringkasan',
   'layout.nav.overviewDesc':
-    'Harga pasar live, gas termurah, dan yield teratas. Data publik live.',
-  'layout.nav.crypto': 'Crypto & DeFi',
+    'Kekayaan bersih, kepemilikan, harga terkini, dan gas lintas chain.',
+  'layout.nav.crypto': 'Kripto & DeFi',
   'layout.nav.cryptoDesc':
-    'Saldo native wallet kamu, pelacak gas, dan perbandingan yield.',
-  'layout.nav.nft': 'Hub NFT',
+    'Portofolio token, pelacak gas, dan perbandingan yield DeFi.',
+  'layout.nav.nft': 'Koleksi NFT',
   'layout.nav.nftDesc':
-    'Periksa NFT apa pun via kontrak + token ID, dan pratinjau mint / pass event.',
+    'NFT kamu lintas chain, dengan dugaan spam disembunyikan secara bawaan.',
   'layout.nav.security': 'Pemindai Keamanan',
   'layout.nav.securityDesc':
-    'Pindai risiko kontrak dan periksa approval wallet kamu.',
+    'Pindai risiko kontrak dan periksa persetujuan wallet kamu.',
   'layout.nav.activity': 'Aktivitas',
   'layout.nav.activityDesc':
-    'Tautan explorer untuk melihat riwayat alamat wallet aktif.',
+    'Riwayat transaksi on-chain dengan nominal, filter, dan tautan explorer.',
   'layout.nav.mainNavigation': 'Navigasi utama',
   'layout.nav.footerNavigation': 'Navigasi footer',
 
@@ -383,7 +383,7 @@ export const id: Record<keyof typeof en, string> = {
     'Buka portofolio alamat ini di Ringkasan',
   'layout.palette.openSettings': 'Buka Pengaturan',
   'layout.palette.openSettingsHint':
-    'Preferensi: mata uang, refresh, RPC, watchlist',
+    'Preferensi: mata uang, penyegaran, RPC, watchlist',
   'layout.palette.exportReport': 'Ekspor Laporan Portofolio',
   'layout.palette.exportReportHint':
     'CSV holdings & aktivitas, backup JSON, snapshot',
@@ -405,7 +405,7 @@ export const id: Record<keyof typeof en, string> = {
   'layout.settings.title': 'Pengaturan',
   'layout.settings.displayTitle': 'Tampilan & Portofolio',
   'layout.settings.displayHint':
-    'Cara nilai ditampilkan di Net Worth, Holdings, dan Harga Live.',
+    'Cara nilai ditampilkan di Kekayaan Bersih, Kepemilikan, dan Harga Terkini.',
   'layout.settings.languageHint':
     'Bahasa antarmuka: langsung diterapkan, data wallet tidak berubah.',
   'layout.settings.baseCurrency': 'Mata Uang Dasar',
@@ -414,19 +414,19 @@ export const id: Record<keyof typeof en, string> = {
   'layout.settings.ratesLive': 'live',
   'layout.settings.ratesUpdated': '· diperbarui {time}',
   'layout.settings.ratesFallback':
-    'cadangan (statis) · data live tidak tersedia',
-  'layout.settings.dustLabel': 'Ambang Dust Global',
-  'layout.settings.dustAria': 'Ambang dust global',
+    'cadangan (statis) · data terkini tidak tersedia',
+  'layout.settings.dustLabel': 'Ambang Saldo Kecil Global',
+  'layout.settings.dustAria': 'Ambang saldo kecil global',
   'layout.settings.dustOff': 'Mati',
   'layout.settings.dustHint':
-    'Menyembunyikan baris bernilai kecil di Holdings dan Portofolio Token. Berlaku untuk nilai USD · tersinkron dengan toggle “Sembunyikan dust”.',
-  'layout.settings.networkTitle': 'Jaringan & Refresh Data',
-  'layout.settings.networkHint': 'Cara aplikasi mengambil data live.',
-  'layout.settings.refreshLabel': 'Interval Refresh Otomatis',
-  'layout.settings.refreshAria': 'Interval refresh otomatis',
+    'Menyembunyikan baris bernilai kecil di Kepemilikan dan Portofolio Token. Berlaku untuk nilai USD · tersinkron dengan toggle “Sembunyikan saldo kecil”.',
+  'layout.settings.networkTitle': 'Jaringan & Penyegaran Data',
+  'layout.settings.networkHint': 'Cara aplikasi mengambil data terkini.',
+  'layout.settings.refreshLabel': 'Interval Penyegaran Otomatis',
+  'layout.settings.refreshAria': 'Interval penyegaran otomatis',
   'layout.settings.manualOnly': 'Manual saja',
   'layout.settings.refreshHint':
-    'Mengontrol polling latar yang ditampilkan di bilah status “Live · diperbarui”. Manual saja menghentikan polling latar, gunakan tombol refresh.',
+    'Mengontrol polling latar yang ditampilkan di bilah status “Langsung · diperbarui”. Manual saja menghentikan polling latar, gunakan tombol penyegaran.',
   'layout.settings.rpcLabel': 'URL RPC Ethereum Kustom (Opsional)',
   'layout.settings.rpcAria': 'URL RPC Ethereum kustom',
   'layout.settings.saveAndTest': 'Simpan & Tes',
@@ -470,7 +470,7 @@ export const id: Record<keyof typeof en, string> = {
   'layout.settings.statusRisky': 'Berisiko',
   'layout.settings.dangerTitle': 'Zona Berbahaya',
   'layout.settings.dangerHint':
-    'Reset hanya menghapus preferensimu: mata uang dasar, ambang dust, interval refresh, dan URL RPC kustom. Watchlist, mode privasi, dan pengaturan alert gas tetap disimpan.',
+    'Reset hanya menghapus preferensimu: mata uang dasar, ambang saldo kecil, interval penyegaran, dan URL RPC kustom. Watchlist, mode privasi, dan pengaturan alert gas tetap disimpan.',
   'layout.settings.resetConfirm': 'Klik lagi untuk konfirmasi reset',
   'layout.settings.resetAll': 'Reset Semua Preferensi ke Default',
   'layout.settings.resetDone': 'Preferensi direset ke default.',
@@ -502,7 +502,7 @@ export const id: Record<keyof typeof en, string> = {
     'Ketik alamat EVM apa pun, alamat itu hanya dipakai untuk ',
   'layout.walletModal.inspectIntroBold': 'membaca data on-chain publik',
   'layout.walletModal.inspectIntroAfter':
-    ' (approval, saldo native, pratinjau transaksi). Tanpa koneksi wallet, tanpa tanda tangan, dan tidak ada yang bisa memindahkan dana.',
+    ' (persetujuan, saldo token asli, pratinjau transaksi). Tanpa koneksi wallet, tanpa tanda tangan, dan tidak ada yang bisa memindahkan dana.',
   'layout.walletModal.inspectPublicTitle':
     'Periksa alamat publik vitalik.eth · data on-chain live hanya baca',
   'layout.walletModal.inspectPublicButton':
@@ -516,7 +516,7 @@ export const id: Record<keyof typeof en, string> = {
   'layout.walletModal.realWalletConnectedNote':
     'Wallet asli sedang terhubung, putuskan dulu untuk memakai alamat manual.',
   'layout.walletModal.currentlyActive': 'Wallet aktif saat ini',
-  'layout.walletModal.nativeBalances': 'Saldo native alamat ini',
+  'layout.walletModal.nativeBalances': 'Saldo token asli alamat ini',
   'layout.walletModal.checkingBalances': 'Memeriksa saldo on-chain…',
   'layout.walletModal.unreadableBalances':
     'Tidak terbaca (RPC tidak merespons), alamat tetap bisa dipakai.',
@@ -542,7 +542,7 @@ export const id: Record<keyof typeof en, string> = {
     'Semua Wallet Terlacak · {count} wallet',
   'layout.switcher.active': 'aktif',
   'layout.switcher.combinedDesc':
-    'Digabung dari {count} wallet: Net Worth, token, dan approval disatukan',
+    'Digabung dari {count} wallet: Kekayaan bersih, token, dan persetujuan disatukan',
   'layout.switcher.connectBrowserWallet': 'Hubungkan wallet browser…',
   'layout.switcher.metaMaskHint': 'MetaMask / browser wallet via wagmi',
   'layout.switcher.watchlistCount': 'Watchlist · {count}',
@@ -602,7 +602,7 @@ export const id: Record<keyof typeof en, string> = {
   'layout.gas.priceNotifUnsupported':
     'Browser ini tidak mendukung Web Notifications, alert hanya tampil sebagai toast di aplikasi.',
   'layout.gas.priceFootnote':
-    'Diperiksa setiap refresh harga live. Terpicu sekali per persilangan, lalu dijeda. Pengaturan hanya tersimpan di browser ini.',
+    'Diperiksa setiap penyegaran harga live. Terpicu sekali per persilangan, lalu dijeda. Pengaturan hanya tersimpan di browser ini.',
 
   'layout.quickInspect.searchAria': 'Periksa cepat sebuah wallet',
   'layout.quickInspect.placeholder': 'Periksa 0x / ENS...',
@@ -619,9 +619,9 @@ export const id: Record<keyof typeof en, string> = {
   'layout.walletPill.copyActiveAddress': 'Salin alamat wallet aktif',
 
   'layout.emptyState.title': 'Jelajahi tanpa wallet',
-  'layout.emptyState.liveReadOnly': 'Live · Hanya Baca',
+  'layout.emptyState.liveReadOnly': 'Langsung · Hanya Baca',
   'layout.emptyState.descriptionBefore':
-    'Lihat saldo live, yield DeFi, NFT, aktivitas, dan approval dari alamat publik ',
+    'Lihat saldo terkini, yield DeFi, NFT, aktivitas, dan persetujuan dari alamat publik ',
   'layout.emptyState.descriptionAfter':
     ', data on-chain asli, tanpa menghubungkan wallet apa pun.',
   'layout.emptyState.inspectPublic': 'Periksa Wallet Publik ({label})',

@@ -233,7 +233,7 @@ export const id: Record<keyof typeof en, string> = {
   'app.toast.walletConnected': 'Wallet terhubung: {address}.',
   'app.toast.walletConnectedChain': 'Wallet terhubung: {address} · {chain}.',
   'app.toast.chainFallback': 'chain {id}',
-  'app.nativeTokenName': '{chain} (native)',
+  'app.nativeTokenName': '{chain} (token asli)',
   'app.toast.activeWallet': 'Wallet aktif: {address}.',
   'app.toast.walletDisconnected': 'Wallet terputus.',
   'app.quickInspect.showingExisting':
@@ -242,16 +242,16 @@ export const id: Record<keyof typeof en, string> = {
     'Menginspeksi {name} ({address}), memuat portofolio live read-only.',
   'app.quickInspect.inspecting':
     'Menginspeksi {address}, memuat portofolio live read-only.',
-  'app.revoke.notInWatchlist': 'Approval ini tidak ada di watchlist live.',
+  'app.revoke.notInWatchlist': 'Persetujuan ini tidak ada di watchlist live.',
   'app.revoke.reverted': 'Transaksi Revoke gagal (revert) on-chain.',
   'app.toast.revoked': 'Revoke {token} → {spender} berhasil: {hash}.',
   'app.explorer.viewOn': 'Lihat di {host} ↗',
-  'app.status.liveUpdated': 'Live · diperbarui {time}',
+  'app.status.liveUpdated': 'Langsung · diperbarui {time}',
   'app.status.cached': 'Cache · memakai data tersimpan (rate-limit / offline)',
-  'app.status.waiting': 'Menunggu data live pertama…',
-  'app.status.manualRefresh': 'Refresh manual',
-  'app.status.refreshNow': 'Refresh data sekarang',
-  'app.exportFlexCard': 'Ekspor Flex Card',
+  'app.status.waiting': 'Menunggu data terkini pertama…',
+  'app.status.manualRefresh': 'Penyegaran manual',
+  'app.status.refreshNow': 'Penyegaran data sekarang',
+  'app.exportFlexCard': 'Ekspor Kartu Flex',
 
   // Overview hero
   'app.overview.totalNetWorth': 'Total Kekayaan Bersih',
@@ -263,7 +263,7 @@ export const id: Record<keyof typeof en, string> = {
 
   // Holdings summary
   'app.holdings.title': 'Kepemilikan',
-  'app.holdings.hideDust': 'Sembunyikan dust (<{amount})',
+  'app.holdings.hideDust': 'Sembunyikan saldo kecil (<{amount})',
   'app.holdings.viewDetails': 'Lihat detail {symbol}',
   'app.holdings.more': '+{count} lainnya',
   'app.holdings.scanContract': 'Scan kontrak {symbol} di {chain}',
@@ -279,15 +279,15 @@ export const id: Record<keyof typeof en, string> = {
     'Data pool tidak tersedia, periksa koneksi',
   'app.kpi.noVerifiedPools': 'Tidak ada pool terverifikasi yang tersedia',
   'app.kpi.securityScore': 'Skor Kesehatan Keamanan',
-  'app.kpi.checkingApprovals': 'Memeriksa approval…',
+  'app.kpi.checkingApprovals': 'Memeriksa persetujuan…',
   'app.kpi.enterWalletScore': 'Masukkan wallet untuk melihat skormu',
-  'app.kpi.approvalsAtRiskOne': '{count} approval aktif · {amount} berisiko',
+  'app.kpi.approvalsAtRiskOne': '{count} persetujuan aktif · {amount} berisiko',
   'app.kpi.approvalsAtRiskMany':
-    '{count} approval aktif · {amount} berisiko',
-  'app.kpi.healthy': 'Sehat · approval terverifikasi bersih',
-  'app.kpi.fair': 'Cukup · ada beberapa approval berisiko',
-  'app.kpi.needsAttention': 'Perlu perhatian · banyak approval berisiko',
-  'app.kpi.reviewApprovals': 'Tinjau Approval',
+    '{count} persetujuan aktif · {amount} berisiko',
+  'app.kpi.healthy': 'Sehat · persetujuan terverifikasi bersih',
+  'app.kpi.fair': 'Cukup · ada beberapa persetujuan berisiko',
+  'app.kpi.needsAttention': 'Perlu perhatian · banyak persetujuan berisiko',
+  'app.kpi.reviewApprovals': 'Tinjau Persetujuan',
   'app.riskLevel.low': 'rendah',
   'app.riskLevel.medium': 'sedang',
   'app.riskLevel.high': 'tinggi',
@@ -297,7 +297,7 @@ export const id: Record<keyof typeof en, string> = {
   'app.category.vault': 'vault',
 
   // Live prices
-  'app.prices.title': 'Harga Live',
+  'app.prices.title': 'Harga Terkini',
   'app.prices.cachedSource': 'Cache · DefiLlama',
   'app.prices.waiting': 'Menunggu…',
   'app.prices.change24h': '24 jam {change}',
@@ -311,12 +311,12 @@ export const id: Record<keyof typeof en, string> = {
   'app.security.decoder': 'Decoder Tx Pre-Flight',
   'app.security.toolsAria': 'Tools keamanan',
   'app.security.approvalCheckerTitle':
-    'Approval Checker: jelajahi tanpa wallet',
+    'Persetujuan Checker: jelajahi tanpa wallet',
 
   // NFT view section
   'app.nft.title': 'Koleksi NFT',
-  'app.nft.liveBadge': 'Live Read-Only · Blockscout',
-  'app.nft.emptyTitle': 'NFT Hub: hubungkan atau masukkan alamat wallet',
+  'app.nft.liveBadge': 'Langsung · Hanya Baca · Blockscout',
+  'app.nft.emptyTitle': 'Koleksi NFT: hubungkan atau masukkan alamat wallet',
   'app.nft.noneFound': 'Tidak ada NFT untuk alamat ini.',
   'app.nft.readFrom':
     'Dibaca live dari explorer Ethereum, Base, Arbitrum, dan Polygon{scope}.',

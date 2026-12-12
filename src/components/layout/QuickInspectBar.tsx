@@ -68,7 +68,7 @@ export function QuickInspectSearch({
         <button
           type="submit"
           disabled={resolving || input.trim() === ''}
-          className="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-3.5 text-sm font-semibold text-on-accent transition duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+          className="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-3.5 text-sm font-semibold text-on-accent transition duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted disabled:ring-1 disabled:ring-inset disabled:ring-line-strong sm:px-4"
         >
           {resolvingKey === 'form' ? (
             <>

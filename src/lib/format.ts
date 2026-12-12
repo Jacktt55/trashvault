@@ -1,29 +1,17 @@
 /** Small, pure formatting helpers shared by every feature. */
 import {
   createTranslator,
+  getStoredLang,
   translateStored,
   type Lang,
 } from '../i18n/translations';
 
-const usd = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 2,
-});
-
-const usdSmall = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 4,
-  maximumFractionDigits: 4,
-});
-
-const usdTiny = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 6,
-  maximumFractionDigits: 6,
-});
+/** Number locale follows the UI language: Indonesian uses a
+ * decimal comma (1.234,56), English a decimal point (1,234.56),
+ * consistently for fiat, percentages and compact figures. */
+function numberLocale(): string {
+  return getStoredLang() === 'id' ? 'id-ID' : 'en-US';
+}
 
 /** Round a USD total to whole cents. Two views that sum the same
  * rows from live prices ticking between renders can otherwise show
@@ -77,8 +65,10 @@ function currencySymbol(currency: BaseCurrency): string {
 
 /**
  * Format a USD-denominated value in the chosen display currency.
- * Mirrors formatUsd's precision rules (2 decimals, 4 below $0.01,
- * 6 below $0.0001); IDR always uses whole rupiah (no cents).
+ * One precision rule everywhere: zero and amounts of $0.01 or
+ * more use 2 decimals, smaller nonzero amounts use 4, and dust
+ * below $0.0001 uses 6; IDR always uses whole rupiah (no cents).
+ * Zero therefore reads $0.00, never $0.000000.
  */
 export function formatMoney(
   valueUsd: number,
@@ -88,17 +78,18 @@ export function formatMoney(
   if (!Number.isFinite(valueUsd)) return `${currencySymbol(currency)}-`;
   const converted = convertUsd(valueUsd, currency, rates);
   const wholeRupiah = currency === 'IDR';
-  const fractionDigits =
-    wholeRupiah || Math.abs(converted) >= 0.01
-      ? wholeRupiah
-        ? 0
-        : 2
-      : Math.abs(converted) < 0.0001
+  const abs = Math.abs(converted);
+  const fractionDigits = wholeRupiah
+    ? 0
+    : abs === 0 || abs >= 0.01
+      ? 2
+      : abs < 0.0001
         ? 6
         : 4;
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(numberLocale(), {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(converted);
@@ -112,25 +103,36 @@ export function formatMoneyCompact(
 ): string {
   if (!Number.isFinite(valueUsd)) return '-';
   const converted = convertUsd(valueUsd, currency, rates);
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(numberLocale(), {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol',
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(converted);
 }
 
-/** $33,643.12, amounts >= $0.01 use 2 decimals, smaller use 4 or 6. */
+/** $33,643.12, same precision rule as formatMoney: zero and
+ * amounts of $0.01 or more use 2 decimals, smaller nonzero
+ * amounts use 4, dust below $0.0001 uses 6. */
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n)) return '$-';
-  if (n !== 0 && Math.abs(n) < 0.0001) return usdTiny.format(n);
-  return Math.abs(n) < 0.01 && n !== 0 ? usdSmall.format(n) : usd.format(n);
+  const abs = Math.abs(n);
+  const fractionDigits =
+    abs === 0 || abs >= 0.01 ? 2 : abs < 0.0001 ? 6 : 4;
+  return new Intl.NumberFormat(numberLocale(), {
+    style: 'currency',
+    currency: 'USD',
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(n);
 }
 
 /** 1.2M / 840K / 12.4B, compact numbers for TVL and supplies. */
 export function formatCompact(n: number): string {
   if (!Number.isFinite(n)) return '-';
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(numberLocale(), {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(n);
@@ -139,7 +141,48 @@ export function formatCompact(n: number): string {
 /** +1.23% / -0.45% with an explicit sign. */
 export function formatPct(n: number): string {
   if (!Number.isFinite(n)) return '-';
-  return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+  const body = new Intl.NumberFormat(numberLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n);
+  return `${n > 0 ? '+' : ''}${body}%`;
+}
+
+/** Unsigned percentage with fixed decimals, locale-aware decimal
+ * separator (APY, allocation shares): "12.3%" / "12,3%". */
+export function formatDecimalPct(n: number, digits = 1): string {
+  if (!Number.isFinite(n)) return '-';
+  const body = new Intl.NumberFormat(numberLocale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n);
+  return `${body}%`;
+}
+
+/** Plain fixed-decimal number, locale-aware (FX rates, gwei). */
+export function formatDecimal(n: number, digits: number): string {
+  if (!Number.isFinite(n)) return '-';
+  return new Intl.NumberFormat(numberLocale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n);
+}
+
+/**
+ * Gas bar width on a log scale. Transfer costs span orders of
+ * magnitude (Bitcoin $0.42 vs Solana $0.0001), a linear bar makes
+ * every cheap chain an invisible dot. Log width keeps relative
+ * differences readable; the cheapest visible chain still gets a
+ * small minimum fill.
+ */
+export function gasBarWidthPct(costUsd: number, maxCostUsd: number): number {
+  if (!Number.isFinite(costUsd) || costUsd <= 0) return 1.5;
+  if (!Number.isFinite(maxCostUsd) || maxCostUsd <= costUsd) return 100;
+  const floor = Math.min(costUsd, maxCostUsd) / 1000;
+  const span = Math.log10(maxCostUsd) - Math.log10(floor);
+  if (span <= 0) return 100;
+  const pct = ((Math.log10(costUsd) - Math.log10(floor)) / span) * 100;
+  return Math.min(100, Math.max(4, pct));
 }
 
 /** True when the value is a well-formed 0x + 40 hex address. */

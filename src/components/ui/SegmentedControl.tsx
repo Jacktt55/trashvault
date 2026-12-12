@@ -16,8 +16,9 @@ interface SegmentedControlProps<T extends string> {
   ariaLabel: string;
   /**
    * 'grid2' lays options out in a 2-column grid with compact
-   * nowrap labels, for long labels (e.g. IDR dust thresholds)
-   * that would squeeze or overflow a single inline row.
+   * nowrap labels, for long labels that would squeeze or
+   * overflow a single inline row. The inline layout wraps
+   * gracefully when the row runs out of width.
    */
   layout?: 'inline' | 'grid2';
 }
@@ -35,7 +36,7 @@ export default function SegmentedControl<T extends string>({
       className={
         grid
           ? 'grid grid-cols-2 gap-2 rounded-lg border border-line bg-track p-1'
-          : 'inline-flex gap-1 rounded-lg border border-line bg-track p-1'
+          : 'inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-line bg-track p-1'
       }
       role="tablist"
       aria-label={ariaLabel}

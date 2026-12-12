@@ -1,4 +1,4 @@
-import { Calculator } from 'lucide-react';
+import { Calculator, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { chainInfo } from '../../data';
 import { useLanguage } from '../../i18n/useLanguage';
 import {
@@ -7,7 +7,7 @@ import {
   type Translator,
 } from '../../i18n/translations';
 import { useSettings } from '../../lib/settings';
-import { formatProtocolName } from '../../lib/format';
+import { formatDecimalPct, formatProtocolName } from '../../lib/format';
 import type { YieldPool } from '../../types';
 import Badge from '../../components/ui/Badge';
 import Tooltip from '../../components/ui/Tooltip';
@@ -86,12 +86,11 @@ function classifyPoolRisk(
   );
   const riskWord = t(RISK_LABEL_KEY[pool.risk]);
   const riskLabel = riskWord.charAt(0).toUpperCase() + riskWord.slice(1);
-  // Unaudited never reads green ("safe"), amber/neutral at best,
-  // even when the APY-derived risk itself is low.
-  const variant =
-    !audited && RISK_BADGE[pool.risk] === 'green'
-      ? 'amber'
-      : RISK_BADGE[pool.risk];
+  // Badge color encodes the labelled risk level only. Audit
+  // status is a separate indicator in the UI, never a recolor
+  // of the risk badge (an unaudited low-risk pool previously
+  // showed an amber "Low", contradicting its own label).
+  const variant = RISK_BADGE[pool.risk];
   return {
     audited,
     risk: pool.risk,
@@ -218,7 +217,18 @@ export default function YieldGrid({
                         <span className="font-mono text-xs text-muted">
                           {p.pair}
                         </span>
-                        <Badge variant={cls.variant}>{cls.badgeLabel}</Badge>
+                        <Badge variant={cls.audited ? 'blue' : 'amber'}>
+                          {cls.audited ? (
+                            <ShieldCheck className="h-3 w-3" />
+                          ) : (
+                            <ShieldAlert className="h-3 w-3" />
+                          )}
+                          {t(
+                            cls.audited
+                              ? 'features.yield.audited'
+                              : 'features.yield.unaudited',
+                          )}
+                        </Badge>
                       </span>
                     </td>
                     <td className="py-4 pr-2">
@@ -230,8 +240,12 @@ export default function YieldGrid({
                         {chain.name}
                       </span>
                     </td>
-                    <td className="py-4 pr-2 text-right font-mono text-base font-bold tabular-nums text-profit">
-                      {p.apy.toFixed(1)}%
+                    <td
+                      className={`py-4 pr-2 text-right font-mono text-base font-bold tabular-nums ${
+                        p.apy > 0 ? 'text-profit' : 'text-muted'
+                      }`}
+                    >
+                      {formatDecimalPct(p.apy)}
                     </td>
                     <td className="py-4 pl-4 pr-8 text-right font-mono tabular-nums text-ink">
                       {formatMoneyCompact(p.tvlUsd)}
@@ -246,7 +260,7 @@ export default function YieldGrid({
                             e.stopPropagation();
                             onSimulate(p);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-semibold text-ink-2 opacity-0 transition-all duration-150 hover:border-accent/50 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100"
+                          className="hover-reveal inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors duration-150 hover:border-accent/50 hover:text-ink"
                         >
                           <Calculator className="h-3.5 w-3.5 text-accent" />
                           {t('features.yield.simulate')}
