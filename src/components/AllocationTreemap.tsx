@@ -164,6 +164,30 @@ export default function AllocationTreemap({
 
   const largest = cells[0];
 
+  // Tooltip placement: prefer above the cell, then below it, and
+  // finally clamp inside the treemap box. A tall cell that spans
+  // most of the height has room in neither direction, and letting
+  // the tooltip spill past the bottom edge gets it painted over
+  // by the KPI cards that follow in the layout.
+  const TOOLTIP_W = 192;
+  const TOOLTIP_H = 104;
+  const hoverLeaf = hover
+    ? leaves.find((l) => l.data.cell === hover)
+    : undefined;
+  const tooltipTop = hoverLeaf
+    ? hoverLeaf.y0 - 8 - TOOLTIP_H >= 0
+      ? hoverLeaf.y0 - 8 - TOOLTIP_H
+      : hoverLeaf.y1 + 8 + TOOLTIP_H <= height
+        ? hoverLeaf.y1 + 8
+        : Math.max(
+            0,
+            Math.min(hoverLeaf.y0 - 8 - TOOLTIP_H, height - TOOLTIP_H),
+          )
+    : 0;
+  const tooltipLeft = hoverLeaf
+    ? Math.max(0, Math.min(hoverLeaf.x0, Math.max(0, width - TOOLTIP_W)))
+    : 0;
+
   return (
     <section
       className="bento-card anim-view rounded-xl border border-line bg-surface p-6"
@@ -271,34 +295,12 @@ export default function AllocationTreemap({
                 </button>
               );
             })}
-            {hover && (
+            {hover && hoverLeaf && (
               <div
-                className="pointer-events-none absolute z-10 min-w-44 rounded-lg border border-line bg-surface-solid px-3 py-2 shadow-lg"
-                style={{
-                  left: Math.max(
-                    0,
-                    Math.min(
-                      (leaves.find((l) => l.data.cell === hover)?.x0 ?? 0),
-                      Math.max(0, width - 190),
-                    ),
-                  ),
-                  // Flip below the cell when it sits near the top
-                  // edge, so the tooltip never covers the subtitle.
-                  top:
-                    (leaves.find((l) => l.data.cell === hover)?.y0 ?? 0) <
-                    96
-                      ? (leaves.find((l) => l.data.cell === hover)?.y1 ??
-                          0) + 8
-                      : (leaves.find((l) => l.data.cell === hover)?.y0 ??
-                          0) - 8,
-                  transform:
-                    (leaves.find((l) => l.data.cell === hover)?.y0 ??
-                      0) < 96
-                      ? undefined
-                      : 'translateY(-100%)',
-                }}
+                className="pointer-events-none absolute z-30 w-48 rounded-lg border border-line bg-surface-solid px-3 py-2 shadow-lg"
+                style={{ left: tooltipLeft, top: tooltipTop }}
               >
-                <p className="text-sm font-semibold text-ink">
+                <p className="truncate text-sm font-semibold text-ink">
                   {hover.symbol}
                   {hover.chainName && (
                     <span className="ml-2 text-xs font-medium text-muted">
@@ -306,12 +308,12 @@ export default function AllocationTreemap({
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-2">
+                <p className="mt-0.5 truncate font-mono text-xs tabular-nums text-ink-2">
                   {mask(formatMoney(hover.value))} ·{' '}
                   {formatDecimalPct(hover.pct)}
                 </p>
                 {hover.balance !== undefined && (
-                  <p className="font-mono text-xs tabular-nums text-muted">
+                  <p className="truncate font-mono text-xs tabular-nums text-muted">
                     {mask(
                       hover.balance.toLocaleString(
                         lang === 'id' ? 'id-ID' : 'en-US',
