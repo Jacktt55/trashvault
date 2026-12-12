@@ -122,11 +122,32 @@ export function drawShareCard(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, 6);
 
-  // Header: brand left, timestamp right.
-  ctx.fillStyle = INK;
+  // Header: Split Aperture brand mark + wordmark left, timestamp right.
+  const markScale = 1.7;
+  const markX = 64;
+  const markY = 50;
+  const facet = (points: readonly (readonly [number, number])[], color: string) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([px, py], i) => {
+      const x = markX + px * markScale;
+      const y = markY + py * markScale;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+  };
+  facet([[12, 3], [16.3, 11.7], [7, 21], [3, 21]], INK);
+  facet([[17.5, 14], [21, 21], [10.5, 21]], INK);
+  facet([[16.3, 11.7], [17.5, 14], [10.5, 21], [7, 21]], '#22d3ee');
   ctx.font = '800 40px Inter, sans-serif';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('TRASHGOD VAULT', 64, 92);
+  const wordmarkX = markX + 24 * markScale + 18;
+  ctx.fillStyle = INK;
+  ctx.fillText('TRASHGOD', wordmarkX, 92);
+  ctx.fillStyle = '#22d3ee';
+  ctx.fillText(' VAULT', wordmarkX + ctx.measureText('TRASHGOD').width, 92);
   ctx.fillStyle = MUTED;
   ctx.font = '600 20px Inter, sans-serif';
   ctx.textAlign = 'right';

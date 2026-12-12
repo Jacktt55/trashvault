@@ -6,6 +6,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { BrandMark, BrandWordmark } from '../ui/BrandMark';
 import { chainInfo } from '../../data';
 import { formatDecimal } from '../../lib/format';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -62,29 +63,11 @@ export default function Sidebar({
       <div className="flex h-14 flex-none items-center px-5">
         <button
           onClick={() => onNavigate('overview')}
+          aria-label="TrashGod Vault"
           className="flex min-w-0 items-center gap-2.5"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4.5 w-4.5"
-            >
-              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
-              <polyline points="12 22 12 12" />
-              <polyline points="21 7 12 12 3 7" />
-            </svg>
-          </span>
-          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-ink">
-            TrashGod{' '}
-            <em className="font-serif normal-case italic tracking-normal text-accent">
-              Vault
-            </em>
-          </span>
+          <BrandMark className="h-6 w-6" />
+          <BrandWordmark />
         </button>
       </div>
 

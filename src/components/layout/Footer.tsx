@@ -66,9 +66,10 @@ export default function Footer({ view, onNavigate }: FooterProps) {
       {/* Subtle oversized wordmark */}
       <div
         aria-hidden="true"
-        className="select-none whitespace-nowrap text-center text-[7vw] font-bold uppercase leading-none tracking-tight text-ink/[0.05] lg:text-6xl"
+        className="select-none whitespace-nowrap text-center font-sans text-[7vw] font-bold uppercase leading-none tracking-tight lg:text-6xl"
       >
-        TrashGod Vault
+        <span className="text-ink/[0.05]">TrashGod</span>{' '}
+        <span className="text-accent/[0.08]">Vault</span>
       </div>
 
       {/* Quick navigation */}
