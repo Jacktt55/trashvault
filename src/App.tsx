@@ -26,7 +26,7 @@ import {
   useWriteContract,
 } from 'wagmi';
 import { waitForTransactionReceipt } from 'wagmi/actions';
-import Sidebar, { MobileTabBar } from './components/layout/Sidebar';
+import Sidebar, { MobileTabBar, PillNav } from './components/layout/Sidebar';
 import Footer from './components/layout/Footer';
 import Topbar from './components/layout/Topbar';
 import Backdrop from './components/layout/Backdrop';
@@ -1267,7 +1267,7 @@ export default function App() {
         gasCached={live.gasCached}
       />
 
-      <div className="relative z-10 lg:pl-56">
+      <div className="app-content relative z-10 lg:pl-56">
         <Topbar
           view={view}
           gasFees={live.gas}
@@ -1294,7 +1294,8 @@ export default function App() {
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
-        <main ref={mainRef} className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:pb-14">
+        <main ref={mainRef} className="app-main mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:pb-14">
+          <PillNav view={view} onNavigate={setView} />
           <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted">
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${

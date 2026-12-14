@@ -59,7 +59,7 @@ export default function Sidebar({
     return fee ? [fee] : [];
   });
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-line bg-bg/90 backdrop-blur-xl lg:flex">
+    <aside className="app-sidebar fixed inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-line bg-bg/90 backdrop-blur-xl lg:flex">
       <div className="flex h-14 flex-none items-center px-5">
         <button
           onClick={() => onNavigate('overview')}
@@ -83,7 +83,7 @@ export default function Sidebar({
               key={v.id}
               onClick={() => onNavigate(v.id)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+              className={`sidebar-nav-btn ${active ? 'is-active' : ''} relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                 active
                   ? 'bg-accent/[0.08] text-ink'
                   : 'text-muted hover:bg-surface hover:text-ink'
@@ -177,7 +177,7 @@ export function MobileTabBar({
   const { t } = useLanguage();
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="app-mobile-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       aria-label={t('layout.nav.mainNavigation')}
     >
       {VIEWS.map((v) => {
@@ -200,6 +200,41 @@ export function MobileTabBar({
               <Icon className="h-5 w-5" />
             </span>
             <span>{t(v.labelKey).split(' ')[0]}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/**
+ * Light-theme layout (preview B): horizontal pill navigation under
+ * the blue gradient header, replacing the dark sidebar. Hidden in
+ * dark mode by CSS (.app-pill-nav), same VIEWS + handler, no logic
+ * duplicated.
+ */
+export function PillNav({
+  view,
+  onNavigate,
+}: {
+  view: View;
+  onNavigate: (view: View) => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <nav className="app-pill-nav" aria-label={t('layout.nav.mainNavigation')}>
+      {VIEWS.map((v) => {
+        const Icon = VIEW_ICONS[v.id];
+        const active = v.id === view;
+        return (
+          <button
+            key={v.id}
+            onClick={() => onNavigate(v.id)}
+            aria-current={active ? 'page' : undefined}
+            className={`app-pill-nav-btn ${active ? 'is-active' : ''}`}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span>{t(v.labelKey)}</span>
           </button>
         );
       })}

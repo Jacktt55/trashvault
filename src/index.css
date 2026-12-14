@@ -311,3 +311,137 @@ h3 {
     transition: none;
   }
 }
+
+/*
+ * Layout A/B (2026-12-14): one structure, two layouts by theme.
+ * Dark = A Security Console: inset emerald sidebar panel, solid
+ * emerald active pill, hairline cards. Light = B Clean: sidebar
+ * gone, blue gradient header band, white pill tabs, big-radius
+ * white cards with soft shadow, floating white mobile tab bar.
+ */
+.app-pill-nav {
+  display: none;
+}
+
+/* ---- Dark: A Security Console ---- */
+html:not([data-theme="light"]) .app-sidebar {
+  margin: 16px 0 16px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  height: calc(100dvh - 32px);
+}
+html:not([data-theme="light"]) .sidebar-nav-btn {
+  border-radius: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+html:not([data-theme="light"]) .sidebar-nav-btn.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+html:not([data-theme="light"]) .sidebar-nav-btn.is-active svg {
+  color: var(--color-on-accent);
+}
+html:not([data-theme="light"]) .sidebar-nav-btn.is-active > span:first-child {
+  display: none;
+}
+html:not([data-theme="light"]) .app-topbar {
+  border-bottom-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+html:not([data-theme="light"]) .app-topbar-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+html:not([data-theme="light"]) .bento-card {
+  border-radius: 20px;
+}
+
+/* ---- Light: B Clean ---- */
+html[data-theme="light"] .app-sidebar {
+  display: none !important;
+}
+html[data-theme="light"] .app-content {
+  padding-left: 0 !important;
+}
+html[data-theme="light"] .app-topbar {
+  border-bottom: none;
+  background: linear-gradient(180deg, #003a9e 0%, #0064e0 62%, #0a86e8 100%);
+  backdrop-filter: none;
+  padding-top: 18px;
+  padding-bottom: 22px;
+  color: #ffffff;
+}
+html[data-theme="light"] .app-topbar-title {
+  color: #ffffff;
+  font-size: 1.75rem;
+  font-weight: 600;
+  width: auto !important;
+}
+html[data-theme="light"] .app-topbar .text-ink,
+html[data-theme="light"] .app-topbar .text-ink-2,
+html[data-theme="light"] .app-topbar .text-muted {
+  color: #ffffff;
+}
+html[data-theme="light"] .app-main {
+  margin-top: 4px;
+  position: relative;
+  z-index: 20;
+}
+html[data-theme="light"] .app-pill-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.app-pill-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: 0 2px 10px rgba(0, 58, 158, 0.08);
+  transition: background 150ms ease-out, color 150ms ease-out;
+}
+.app-pill-nav-btn:hover {
+  color: #0064e0;
+}
+.app-pill-nav-btn.is-active {
+  background: #0064e0;
+  color: #ffffff;
+  font-weight: 600;
+}
+html[data-theme="light"] .bento-card {
+  border-radius: 28px;
+  border-color: transparent;
+  box-shadow: 0 4px 24px rgba(0, 58, 158, 0.07);
+}
+html[data-theme="light"] .app-mobile-tabbar {
+  margin: 0 16px calc(12px + env(safe-area-inset-bottom));
+  border: none;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 32px rgba(0, 58, 158, 0.16);
+  padding-bottom: 0;
+}
+@media (max-width: 1023px) {
+  html[data-theme="light"] .app-pill-nav {
+    display: none;
+  }
+  html[data-theme="light"] .app-topbar-title {
+    font-size: 1.125rem;
+  }
+}
+@media (max-width: 767px) {
+  .app-topbar-title {
+    font-size: 1rem !important;
+  }
+}

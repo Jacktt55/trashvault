@@ -70,10 +70,10 @@ export default function Topbar({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
+    <header className="app-topbar sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-14 items-center gap-2 sm:gap-3">
-          <h1 className="min-w-0 shrink truncate text-base font-semibold text-ink md:w-28 md:shrink-0 lg:w-32 xl:w-36">
+          <h1 className="app-topbar-title min-w-0 shrink truncate text-base font-semibold text-ink md:w-28 md:shrink-0 lg:w-32 xl:w-36">
             {t(meta.labelKey)}
           </h1>
 
