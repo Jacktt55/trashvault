@@ -21,33 +21,33 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-bg: #09090b;
-  --color-surface: #111114;
-  --color-surface-2: #17171c;
+  --color-bg: #03110d;
+  --color-surface: #071a14;
+  --color-surface-2: #0b241b;
   /* Opaque twin of --color-surface for floating layers (header
      popovers, dropdowns, drawer/modal panels) that sit over live
      content, translucent glass there lets marquee text and charts
      bleed through and hurts readability. */
-  --color-surface-solid: #111114;
+  --color-surface-solid: #071a14;
   /* Recessed track behind segmented controls and tab switchers,
      canvas-dark in dark mode, soft slate in light mode. */
-  --color-track: #09090b;
+  --color-track: #03110d;
   /* Ultra-subtle 1px hairlines, white at 8% over the dark surfaces. */
-  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line: rgba(52, 211, 153, 0.18);
   /* Stronger hairline for outlined controls (social circles, chips). */
-  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-line-strong: rgba(52, 211, 153, 0.38);
   --color-ink: #f4f4f6;
   /* Secondary bright text (former slate-200/300 usages). */
   --color-ink-2: #cbd5e1;
   --color-muted: #a1a1aa;
   --color-faint: #71717a;
   /* Text on a solid accent fill, near-black on bright dark-mode cyan. */
-  --color-on-accent: #06202a;
+  --color-on-accent: #022c22;
   /* Single primary accent, sky-cyan. accent-2 is an alias so older
      `text-accent-2` / `bg-accent-2` usages collapse to the same color. */
-  --color-accent: #22d3ee;
-  --color-accent-2: #22d3ee;
-  --color-profit: #10b981;
+  --color-accent: #10b981;
+  --color-accent-2: #34d399;
+  --color-profit: #34d399;
   --color-loss: #ef4444;
   --color-amber: #f59e0b;
 }
@@ -60,11 +60,11 @@
  * white; PnL/risk meaning is unchanged.
  */
 :root[data-theme="light"] {
-  --color-bg: #f8fafc;
+  --color-bg: #eef4ff;
   --color-surface: #ffffff;
-  --color-surface-2: #f1f5f9;
+  --color-surface-2: #e8f0fe;
   --color-surface-solid: #ffffff;
-  --color-track: #f1f5f9;
+  --color-track: #dbeafe;
   --color-line: rgba(15, 23, 42, 0.14);
   --color-line-strong: rgba(15, 23, 42, 0.3);
   --color-ink: #0f172a;
@@ -72,8 +72,8 @@
   --color-muted: #475569;
   --color-faint: #64748b;
   --color-on-accent: #ffffff;
-  --color-accent: #0e7490;
-  --color-accent-2: #0e7490;
+  --color-accent: #0064e0;
+  --color-accent-2: #059669;
   --color-profit: #047857;
   --color-loss: #b91c1c;
   --color-amber: #b45309;
@@ -143,29 +143,29 @@ h3 {
 
 :root {
   --backdrop-grid-line: rgba(255, 255, 255, 0.03);
-  --backdrop-glow: rgba(34, 211, 238, 0.05);
-  --backdrop-glow-soft: rgba(34, 211, 238, 0.035);
-  --scrollbar-track: #09090b;
-  --scrollbar-thumb: #26262c;
+  --backdrop-glow: rgba(16, 185, 129, 0.09);
+  --backdrop-glow-soft: rgba(16, 185, 129, 0.06);
+  --scrollbar-track: #03110d;
+  --scrollbar-thumb: #14532d;
   --scrollbar-thumb-hover: #3f3f46;
   --skeleton-a: #1a1a20;
   --skeleton-b: #26262e;
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --selection-bg: rgb(34 211 238 / 0.35);
+  --selection-bg: rgb(16 185 129 / 0.35);
   --selection-ink: #ecfeff;
 }
 
 :root[data-theme="light"] {
   --backdrop-grid-line: rgba(15, 23, 42, 0.045);
-  --backdrop-glow: rgba(14, 116, 144, 0.07);
-  --backdrop-glow-soft: rgba(14, 116, 144, 0.05);
-  --scrollbar-track: #f8fafc;
+  --backdrop-glow: rgba(0, 100, 224, 0.12);
+  --backdrop-glow-soft: rgba(5, 150, 105, 0.07);
+  --scrollbar-track: #eef4ff;
   --scrollbar-thumb: #cbd5e1;
   --scrollbar-thumb-hover: #94a3b8;
   --skeleton-a: #eef2f7;
   --skeleton-b: #e2e8f0;
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --selection-bg: rgb(14 116 144 / 0.22);
+  --selection-bg: rgb(0 100 224 / 0.22);
   --selection-ink: #0f172a;
 }
 
